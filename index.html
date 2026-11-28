@@ -44,7 +44,7 @@ cursor:pointer;width:100%;transition:transform .12s,opacity .2s}
 .btn-primary{background:linear-gradient(160deg,#e63946,#bf1220);color:#fff;box-shadow:0 10px 26px rgba(230,57,70,.32)}
 .btn-success{background:linear-gradient(160deg,#2a9d8f,#146b62);color:#fff;box-shadow:0 10px 26px rgba(42,157,143,.32)}
 .btn-ghost{background:rgba(255,255,255,.07);color:#dfe4f2;border:1px solid rgba(255,255,255,.13)}
-.btn.small{padding:12px;font-size:14px}
+.btn.small{padding:10px;font-size:13px}
 .btn:disabled{opacity:.28;pointer-events:none}
 .row{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.05);
 border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;margin-bottom:8px;animation:fade .25s ease}
@@ -105,8 +105,8 @@ opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99}
 
   <section id="s-enter" class="screen active">
     <div class="hero">
-      <div class="hero-emoji">😄</div>
-      <h1>Тайный друг</h1>
+      <div class="hero-emoji">🎅</div>
+      <h1>Тайный Санта</h1>
       <p class="sub">Каждый играет со своего телефона.<br>Хост управляет игрой.</p>
     </div>
     
@@ -135,8 +135,13 @@ opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99}
       </div>
       <button class="btn btn-ghost small" id="btnCopy" style="width:auto;padding:12px 14px">Ссылка</button>
     </div>
-    <h2>Игроки <span class="count" id="playerCount">0</span></h2>
-    <div id="playersList"></div>
+    
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="margin:0;">Игроки <span class="count" id="playerCount">0</span></h2>
+      <button class="btn btn-ghost small" id="btnSync" style="width:auto; padding:6px 12px; margin-top:10px;">🔄 Обновить</button>
+    </div>
+    
+    <div id="playersList" style="margin-top:10px;"></div>
     <div id="hostPanel">
       <h2>Запреты пар</h2>
       <p class="hint left">Например: муж и жена. Такие пары никогда не выпадут друг другу.</p>
@@ -229,7 +234,7 @@ async function requestWakeLock() {
     if ('wakeLock' in navigator) {
       wakeLock = await navigator.wakeLock.request('screen');
     }
-  } catch (err) { console.log('Wake Lock error:', err); }
+  } catch (err) {}
 }
 
 const me = { uid: getUid(), name: null, wish: '', isHost: false };
@@ -237,6 +242,7 @@ let roomCode = null;
 let peer = null;
 let hostState = null;
 let view = { players:{}, exclusions:{}, status:'lobby', myCard:null, revealed:false };
+let syncInterval = null;
 
 /* ══════════════════ METERED SDK ══════════════════ */
 function getMeteredPeer() {
@@ -246,6 +252,8 @@ function getMeteredPeer() {
 
 async function initPeerAndJoin(code, isHost) {
     if(peer) { try { peer.leave(); } catch(e){} }
+    if(syncInterval) clearInterval(syncInterval);
+
     peer = getMeteredPeer();
     
     peer.on('message', (data) => {
@@ -253,26 +261,26 @@ async function initPeerAndJoin(code, isHost) {
         handleIncomingMessage(data, isHost);
     });
 
-    // Хитрый механизм синхронизации при переподключении
     peer.on('peer-joined', ({ peer: remotePeer }) => {
         if(isHost && hostState) {
             setTimeout(() => {
                 try { remotePeer.send({ type: 'state', ...hostState }); } catch(e){}
-            }, 500);
-        } else if (!isHost) {
-            setTimeout(() => {
-                if(peer) { try { peer.send({ type: 'join', uid: me.uid, name: me.name, wish: me.wish }); } catch(e){} }
-            }, 500);
+            }, 1000);
         }
-    });
-
-    // НЕ удаляем игроков при кратковременном обрыве связи
-    peer.on('peer-left', ({ peer: remotePeer }) => {
-        console.log('Пир отключился', remotePeer.id);
     });
 
     await peer.join('santa-room-' + code);
     requestWakeLock();
+
+    // АВТО-СИНХРОНИЗАЦИЯ: Каждые 3 секунды 
+    syncInterval = setInterval(() => {
+        if(!peer) return;
+        if(isHost && hostState) {
+            try { peer.send({ type: 'state', ...hostState }); } catch(e){}
+        } else if (!isHost) {
+            try { peer.send({ type: 'request_state', uid: me.uid }); } catch(e){}
+        }
+    }, 3000);
 }
 
 function handleIncomingMessage(msg, isHost) {
@@ -291,6 +299,8 @@ function handleIncomingMessage(msg, isHost) {
                 saveHostState();
                 broadcast(); syncHostView();
             }
+        } else if (msg.type === 'request_state') {
+            broadcast();
         }
     } else {
         if(msg.type === 'state') {
@@ -304,11 +314,11 @@ function handleIncomingMessage(msg, isHost) {
 }
 
 function broadcast() {
-    if(!peer) return;
+    if(!peer || !hostState) return;
     try { peer.send({ type: 'state', ...hostState }); } catch(e){}
 }
 
-/* ══════════════════ СОХРАНЕНИЕ СОСТОЯНИЯ ══════════════════ */
+/* ══════════════════ СОХРАНЕНИЕ ══════════════════ */
 function saveHostState() {
     if(hostState) localStorage.setItem('santa_hostState', JSON.stringify(hostState));
 }
@@ -351,9 +361,6 @@ async function createRoom(resumeCode = null){
         await initPeerAndJoin(roomCode, true);
         saveHostState();
         syncHostView();
-        
-        // Даем время на подключение и рассылаем состояние всем
-        setTimeout(() => { if (peer) broadcast(); }, 1000);
 
     } catch(e) {
         console.error(e);
@@ -471,7 +478,6 @@ async function joinRoom(){
     try {
         await initPeerAndJoin(roomCode, false);
         
-        // Отправляем данные после подключения
         setTimeout(() => {
             if (peer) { try { peer.send({ type:'join', uid: me.uid, name: me.name, wish: me.wish }); } catch(e){} }
         }, 500);
@@ -493,12 +499,13 @@ function playerReveal(){
 }
 
 function leave(){
+    if(syncInterval) clearInterval(syncInterval);
     if(peer){ try{ peer.leave(); }catch(e){} }
     me.isHost = false; roomCode = null; peer = null; hostState = null;
     view = { players:{}, exclusions:{}, status:'lobby', myCard:null, revealed:false };
     localStorage.removeItem('santa_room');
     localStorage.removeItem('santa_is_host');
-    localStorage.removeItem('santa_hostState'); // Очищаем кэш комнаты
+    localStorage.removeItem('santa_hostState'); 
     show('s-enter');
     $('btnResume').style.display = 'none';
     $('btnCreate').style.display = 'block';
@@ -636,6 +643,18 @@ $('inCode').addEventListener('keydown', e => { if(e.key === 'Enter') $('btnJoin'
 $('btnAddEx').onclick = hostAddExclusion;
 $('btnDraw').onclick  = hostDraw;
 
+// Кнопка принудительного обновления
+$('btnSync').onclick = () => {
+    if(!peer) return;
+    if(me.isHost) {
+        broadcast();
+        toast('Список обновлен');
+    } else {
+        peer.send({ type: 'request_state', uid: me.uid });
+        toast('Запрос на обновление отправлен');
+    }
+};
+
 $('btnCopy').onclick = async () => {
     const link = location.origin + location.pathname + '?room=' + roomCode;
     try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); }
@@ -675,7 +694,6 @@ const urlCode = new URLSearchParams(location.search).get('room');
 if(urlCode) $('inCode').value = urlCode.toUpperCase();
 else if(savedRoom) $('inCode').value = savedRoom;
 
-// Настройка кнопки "Вернуться в игру"
 if (savedRoom) {
     $('btnResume').style.display = 'block';
     $('btnCreate').style.display = 'none'; 
