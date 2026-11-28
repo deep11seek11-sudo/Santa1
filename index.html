@@ -24,11 +24,11 @@ display:flex;align-items:center;gap:8px}
 .count{background:rgba(255,255,255,.1);color:#c9d2e8;border-radius:20px;padding:2px 9px;font-size:11px;letter-spacing:0}
 .lbl{display:block;font-size:13px;color:#8b93ad;margin:18px 0 8px;font-weight:600}
 .lbl-mini{font-size:11px;color:#8b93ad;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
-input[type=text],select{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);
+input[type=text],input[type=date],select{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);
 background:rgba(255,255,255,.06);color:#eef1f8;font-size:16px;font-family:inherit;outline:none;
 transition:border-color .2s,background .2s}
 input[type=text]::placeholder{color:#6f7a96}
-input[type=text]:focus,select:focus{border-color:#e63946;background:rgba(255,255,255,.09)}
+input[type=text]:focus,input[type=date]:focus,select:focus{border-color:#e63946;background:rgba(255,255,255,.09)}
 select{appearance:none;-webkit-appearance:none;padding-right:36px;
 background-image:linear-gradient(45deg,transparent 50%,#8b93ad 50%),linear-gradient(135deg,#8b93ad 50%,transparent 50%);
 background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
@@ -105,8 +105,8 @@ opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99}
 
   <section id="s-enter" class="screen active">
     <div class="hero">
-      <div class="hero-emoji">🤩</div>
-      <h1>Тайный друг</h1>
+      <div class="hero-emoji">🎅</div>
+      <h1>Тайный Санта</h1>
       <p class="sub">Каждый играет со своего телефона.<br>Хост управляет игрой.</p>
     </div>
     
@@ -142,6 +142,15 @@ opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99}
     </div>
     
     <div id="playersList" style="margin-top:10px;"></div>
+
+    <!-- Редактирование пожелания -->
+    <div id="wishEditPanel" style="margin-top:16px; padding:14px; background:rgba(255,255,255,.04); border-radius:14px; border:1px solid rgba(255,255,255,.08);">
+      <h2 style="margin:0 0 10px;">Моё пожелание</h2>
+      <input id="inEditWish" type="text" placeholder="Что хотите в подарок?" autocomplete="off" style="margin-bottom:8px;">
+      <button class="btn btn-ghost small" id="btnSaveWish">Сохранить пожелание</button>
+      <p class="hint" id="wishDeadlineHint" style="margin:6px 0 0;"></p>
+    </div>
+
     <div id="hostPanel">
       <h2>Запреты пар</h2>
       <p class="hint left">Например: муж и жена. Такие пары никогда не выпадут друг другу.</p>
@@ -150,7 +159,13 @@ opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99}
       </div>
       <button class="btn btn-ghost small" id="btnAddEx">Добавить запрет</button>
       <div id="exList" style="margin-top:10px"></div>
+
+      <h2>Дедлайн пожеланий</h2>
+      <p class="hint left">После этой даты участники не смогут менять пожелания.</p>
+      <input type="date" id="inDeadline" style="margin-bottom:8px;">
+      <button class="btn btn-ghost small" id="btnSaveDeadline">Сохранить дедлайн</button>
     </div>
+
     <div id="guestPanel" class="guest-note">Хост настраивает игру. Ждём жеребьёвку…</div>
     <div class="spacer"></div>
     <button class="btn btn-primary" id="btnDraw">Провести жеребьёвку</button>
@@ -241,8 +256,9 @@ const me = { uid: getUid(), name: null, wish: '', isHost: false };
 let roomCode = null;
 let peer = null;
 let hostState = null;
-let view = { players:{}, exclusions:{}, status:'lobby', myCard:null, revealed:false };
+let view = { players:{}, exclusions:{}, status:'lobby', myCard:null, revealed:false, deadline:null };
 let syncInterval = null;
+let myPeerId = null;
 
 /* ══════════════════ METERED SDK ══════════════════ */
 function getMeteredPeer() {
@@ -256,55 +272,86 @@ async function initPeerAndJoin(code, isHost) {
 
     peer = getMeteredPeer();
     
-    peer.on('message', (data) => {
+    // ✅ Правильное событие — 'data', а не 'message'
+    peer.on('data', ({ senderPeerId, data }) => {
         if(!data || typeof data !== 'object') return;
-        handleIncomingMessage(data, isHost);
+        handleIncomingMessage(data, senderPeerId, isHost);
     });
 
-    peer.on('peer-joined', ({ peer: remotePeer }) => {
+    peer.on('peer-joined', ({ peer: remote }) => {
+        console.log('peer-joined:', remote.id);
         if(isHost && hostState) {
+            // Задержка, чтобы RTCPeerConnection успел открыться
             setTimeout(() => {
-                try { remotePeer.send({ type: 'state', ...hostState }); } catch(e){}
-            }, 1000);
+                try { peer.send({ type: 'state', ...hostState }); } catch(e){}
+            }, 1500);
         }
+    });
+
+    peer.on('peer-left', ({ peer: remote }) => {
+        console.log('peer-left:', remote.id);
+        if(isHost && hostState) {
+            // Сопоставляем peerId с uid игрока и удаляем
+            const entry = Object.entries(hostState.players).find(([uid, p]) => p.peerId === remote.id);
+            if(entry) {
+                delete hostState.players[entry[0]];
+                saveHostState(); broadcast(); syncHostView();
+            }
+        }
+    });
+
+    peer.on('joined', ({ peerId }) => {
+        myPeerId = peerId;
+        console.log('Мой peerId:', peerId);
     });
 
     await peer.join('santa-room-' + code);
     requestWakeLock();
 
-    // АВТО-СИНХРОНИЗАЦИЯ: Каждые 3 секунды 
+    // Автосинхронизация каждые 4 секунды
     syncInterval = setInterval(() => {
         if(!peer) return;
         if(isHost && hostState) {
             try { peer.send({ type: 'state', ...hostState }); } catch(e){}
         } else if (!isHost) {
-            try { peer.send({ type: 'request_state', uid: me.uid }); } catch(e){}
+            try { peer.send({ type: 'request_state' }); } catch(e){}
         }
-    }, 3000);
+    }, 4000);
 }
 
-function handleIncomingMessage(msg, isHost) {
+function handleIncomingMessage(msg, senderPeerId, isHost) {
     if(isHost) {
         if(msg.type === 'join') {
             hostState.players[msg.uid] = { 
                 name: msg.name, 
                 wish: msg.wish || '', 
-                revealed: hostState.players[msg.uid] ? hostState.players[msg.uid].revealed : false 
+                revealed: false,
+                peerId: senderPeerId  // сохраняем для сопоставления
             };
             saveHostState();
             broadcast(); syncHostView();
+        } else if(msg.type === 'update_wish') {
+            if(hostState.players[msg.uid]) {
+                hostState.players[msg.uid].wish = msg.wish || '';
+                saveHostState(); broadcast(); syncHostView();
+            }
         } else if(msg.type === 'revealed') {
             if(hostState.players[msg.uid]) {
                 hostState.players[msg.uid].revealed = true;
-                saveHostState();
-                broadcast(); syncHostView();
+                saveHostState(); broadcast(); syncHostView();
             }
-        } else if (msg.type === 'request_state') {
+        } else if(msg.type === 'request_state') {
             broadcast();
         }
     } else {
         if(msg.type === 'state') {
-            view = { ...msg };
+            // Игрок получает полный список игроков + только свою карточку
+            view.players = msg.players || {};
+            view.exclusions = msg.exclusions || {};
+            view.status = msg.status || 'lobby';
+            view.deadline = msg.deadline || null;
+            view.myCard = msg.myCard || null;
+            view.revealed = (msg.players && msg.players[me.uid] && msg.players[me.uid].revealed) || false;
             render();
         } else if(msg.type === 'kicked') {
             toast('Вас удалили из комнаты');
@@ -315,7 +362,20 @@ function handleIncomingMessage(msg, isHost) {
 
 function broadcast() {
     if(!peer || !hostState) return;
-    try { peer.send({ type: 'state', ...hostState }); } catch(e){}
+    // Каждому игроку отправляем общий список + его личную карточку
+    Object.entries(hostState.players).forEach(([uid, p]) => {
+        const personalCard = hostState.cards[uid] || null;
+        try {
+            peer.send({ 
+                type: 'state', 
+                players: hostState.players,
+                exclusions: hostState.exclusions,
+                status: hostState.status,
+                deadline: hostState.deadline,
+                myCard: personalCard
+            });
+        } catch(e){}
+    });
 }
 
 /* ══════════════════ СОХРАНЕНИЕ ══════════════════ */
@@ -349,13 +409,14 @@ async function createRoom(resumeCode = null){
 
         if (!hostState) {
             hostState = {
-                players: { [me.uid]: { name, wish, revealed:false } },
+                players: { [me.uid]: { name, wish, revealed:false, peerId: null } },
                 exclusions: {},
                 cards: {},
-                status: 'lobby'
+                status: 'lobby',
+                deadline: null
             };
         } else {
-            hostState.players[me.uid] = { name, wish, revealed: false };
+            hostState.players[me.uid] = { name, wish, revealed: false, peerId: hostState.players[me.uid]?.peerId || null };
         }
 
         await initPeerAndJoin(roomCode, true);
@@ -375,6 +436,7 @@ function syncHostView(){
     view.players = hostState.players;
     view.exclusions = hostState.exclusions;
     view.status = hostState.status;
+    view.deadline = hostState.deadline;
     view.myCard = hostState.cards[me.uid] || null;
     view.revealed = hostState.players[me.uid] ? hostState.players[me.uid].revealed : false;
     render();
@@ -480,7 +542,7 @@ async function joinRoom(){
         
         setTimeout(() => {
             if (peer) { try { peer.send({ type:'join', uid: me.uid, name: me.name, wish: me.wish }); } catch(e){} }
-        }, 500);
+        }, 800);
         
         render();
     } catch(e) {
@@ -498,11 +560,17 @@ function playerReveal(){
     render();
 }
 
+function playerUpdateWish(newWish){
+    me.wish = newWish;
+    localStorage.setItem('santa_wish', newWish);
+    if(peer) { try { peer.send({ type: 'update_wish', uid: me.uid, wish: newWish }); } catch(e){} }
+}
+
 function leave(){
     if(syncInterval) clearInterval(syncInterval);
     if(peer){ try{ peer.leave(); }catch(e){} }
     me.isHost = false; roomCode = null; peer = null; hostState = null;
-    view = { players:{}, exclusions:{}, status:'lobby', myCard:null, revealed:false };
+    view = { players:{}, exclusions:{}, status:'lobby', myCard:null, revealed:false, deadline:null };
     localStorage.removeItem('santa_room');
     localStorage.removeItem('santa_is_host');
     localStorage.removeItem('santa_hostState'); 
@@ -511,9 +579,37 @@ function leave(){
     $('btnCreate').style.display = 'block';
 }
 
+/* ══════════════════ ДЕДЛАЙН ══════════════════ */
+function isDeadlinePassed(deadlineStr) {
+    if(!deadlineStr) return false;
+    const deadline = new Date(deadlineStr + 'T23:59:59');
+    const now = new Date();
+    return now.getTime() > deadline.getTime();
+}
+
+function updateWishEditState() {
+    const deadline = me.isHost ? hostState?.deadline : view.deadline;
+    const passed = isDeadlinePassed(deadline);
+    
+    $('btnSaveWish').disabled = passed;
+    $('inEditWish').disabled = passed;
+    
+    if(passed) {
+        $('wishDeadlineHint').textContent = 'Дедлайн прошёл — редактирование заблокировано.';
+        $('wishDeadlineHint').style.color = '#ff9aa2';
+    } else if(deadline) {
+        $('wishDeadlineHint').textContent = 'Можно менять до ' + deadline;
+        $('wishDeadlineHint').style.color = '#9fe4d8';
+    } else {
+        $('wishDeadlineHint').textContent = 'Дедлайн не установлен.';
+        $('wishDeadlineHint').style.color = '#7b85a3';
+    }
+}
+
 /* ══════════════════ РЕНДЕР ══════════════════ */
 function render(){
     if(!roomCode) return;
+    updateWishEditState();
     if(view.status === 'assigned'){
         if(view.myCard && !view.revealed){ show('s-card'); renderCard(); }
         else { show('s-wait'); renderWait(); }
@@ -527,6 +623,15 @@ function renderLobby(){
     $('hostPanel').style.display  = isHost ? 'block' : 'none';
     $('guestPanel').style.display = isHost ? 'none'  : 'block';
     $('btnDraw').style.display    = isHost ? 'block' : 'none';
+
+    // Заполняем поле пожелания
+    const myWish = view.players[me.uid]?.wish || me.wish || '';
+    $('inEditWish').value = myWish;
+
+    // Дедлайн
+    if(isHost && hostState) {
+        $('inDeadline').value = hostState.deadline || '';
+    }
 
     const entries = Object.entries(view.players);
     $('playerCount').textContent = entries.length;
@@ -643,16 +748,28 @@ $('inCode').addEventListener('keydown', e => { if(e.key === 'Enter') $('btnJoin'
 $('btnAddEx').onclick = hostAddExclusion;
 $('btnDraw').onclick  = hostDraw;
 
-// Кнопка принудительного обновления
 $('btnSync').onclick = () => {
     if(!peer) return;
+    if(me.isHost) { broadcast(); toast('Список обновлен'); }
+    else { peer.send({ type: 'request_state' }); toast('Запрос отправлен'); }
+};
+
+$('btnSaveWish').onclick = () => {
+    const newWish = $('inEditWish').value.trim().slice(0, 100);
     if(me.isHost) {
-        broadcast();
-        toast('Список обновлен');
+        hostState.players[me.uid].wish = newWish;
+        saveHostState(); broadcast(); syncHostView();
     } else {
-        peer.send({ type: 'request_state', uid: me.uid });
-        toast('Запрос на обновление отправлен');
+        playerUpdateWish(newWish);
     }
+    toast('Пожелание сохранено');
+};
+
+$('btnSaveDeadline').onclick = () => {
+    if(!me.isHost) return;
+    hostState.deadline = $('inDeadline').value || null;
+    saveHostState(); broadcast(); syncHostView();
+    toast('Дедлайн сохранён');
 };
 
 $('btnCopy').onclick = async () => {
@@ -700,12 +817,8 @@ if (savedRoom) {
     $('btnResume').textContent = savedIsHost ? 'Вернуться в комнату ' + savedRoom : 'Вернуться в игру ' + savedRoom;
     
     $('btnResume').onclick = () => {
-        if (savedIsHost) {
-            createRoom(savedRoom);
-        } else {
-            $('inCode').value = savedRoom;
-            joinRoom();
-        }
+        if (savedIsHost) { createRoom(savedRoom); }
+        else { $('inCode').value = savedRoom; joinRoom(); }
     };
 }
 
