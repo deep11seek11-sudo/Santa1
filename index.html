@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Тайный Санта</title>
+<title>Тайный друг</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -101,7 +101,7 @@ opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99}
 
   <section id="s-enter" class="screen active">
     <div class="hero">
-      <div class="hero-emoji">🤔</div>
+      <div class="hero-emoji">🎅</div>
       <h1>Тайный друг</h1>
       <p class="sub">Каждый играет со своего телефона.<br>Хост управляет игрой.</p>
     </div>
@@ -176,7 +176,8 @@ opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99}
 </div>
 <div id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<!-- Подключаем официальный SDK Metered Realtime -->
+<script src="https://unpkg.com/@metered-ca/realtime@1/dist/index.umd.js"></script>
 <script>
 (function(){
 'use strict';
@@ -214,438 +215,325 @@ function getUid(){
 const me = { uid: getUid(), name: null, isHost: false };
 let roomCode = null;
 let peer = null;
-let conns = {};              // host: {uid: conn}, player: {host: conn}
-let hostState = null;        // только для хоста
+let hostState = null;
 let view = { players:{}, exclusions:{}, status:'lobby', myCard:null, revealed:false };
+
+/* ══════════════════ ОБЩИЕ ФУНКЦИИ METERED ══════════════════ */
+function getMeteredPeer() {
+    // Замените pk_live_ВАШ_КЛЮЧ на ваш ключ из панели Metered
+    const apiKey = "pk_live_20ac96349620fbe940cda4dabd3ba1d52352f95d";
+    return new window.MeteredPeer.MeteredPeer({ apiKey: apiKey });
+}
+
+async function initPeerAndJoin(code, isHost) {
+    if(peer) { try { peer.leave(); } catch(e){} }
+    peer = getMeteredPeer();
+    
+    // Обработка входящих сообщений от других участников канала
+    peer.on('message', (data) => {
+        if(!data || typeof data !== 'object') return;
+        handleIncomingMessage(data, isHost);
+    });
+
+    // Обработка подключения нового игрока
+    peer.on('peer-joined', ({ peer: remotePeer }) => {
+        if(isHost && hostState.status === 'lobby') {
+            // Хост сразу отправляет новому игроку текущее состояние
+            remotePeer.send({ type: 'state', ...hostState });
+        }
+    });
+
+    // Обработка выхода игрока
+    peer.on('peer-left', ({ peer: remotePeer }) => {
+        if(isHost && hostState.players[remotePeer.id]) {
+            delete hostState.players[remotePeer.id];
+            broadcast(); syncHostView();
+        }
+    });
+
+    await peer.join('santa-room-' + code);
+}
+
+function handleIncomingMessage(msg, isHost) {
+    if(isHost) {
+        // Хост принимает сообщения от игроков
+        if(msg.type === 'join') {
+            hostState.players[msg.uid] = { name: msg.name, revealed: false };
+            broadcast(); syncHostView();
+        } else if(msg.type === 'revealed') {
+            if(hostState.players[msg.uid]) hostState.players[msg.uid].revealed = true;
+            broadcast(); syncHostView();
+        }
+    } else {
+        // Игрок принимает сообщения от хоста
+        if(msg.type === 'state') {
+            view = { ...msg };
+            render();
+        } else if(msg.type === 'kicked') {
+            toast('Вас удалили из комнаты');
+            leave();
+        }
+    }
+}
+
+function broadcast() {
+    if(!peer) return;
+    // Отправляем всем в канале актуальное состояние игры
+    peer.send({ type: 'state', ...hostState });
+}
 
 /* ══════════════════ ХОСТ ══════════════════ */
 async function createRoom(){
-  const name = $('inName').value.trim().replace(/\s+/g,' ');
-  if(!name){ toast('Введите имя'); $('inName').focus(); return; }
-  me.name = name; me.isHost = true;
-  localStorage.setItem('santa_name', name);
+    const name = $('inName').value.trim().replace(/\s+/g,' ');
+    if(!name){ toast('Введите имя'); $('inName').focus(); return; }
+    me.name = name; me.isHost = true;
+    localStorage.setItem('santa_name', name);
 
-  $('btnCreate').disabled = true;
-  $('btnCreate').textContent = 'Создаём комнату…';
+    $('btnCreate').disabled = true;
+    $('btnCreate').textContent = 'Создаём комнату…';
 
-  let code, p;
-  for(let i=0;i<10;i++){
-    code = genCode();
-    try { p = await tryHostPeer(code); break; } catch(e){ p = null; }
-  }
-  $('btnCreate').disabled = false;
-  $('btnCreate').textContent = 'Создать комнату';
-
-  if(!p){ toast('Не удалось создать комнату. Попробуйте ещё раз.'); return; }
-
-  peer = p; roomCode = code;
-  hostState = {
-    players: { [me.uid]: { name, revealed:false } },
-    exclusions: {},
-    cards: {},
-    status: 'lobby'
-  };
-
-  peer.on('connection', handlePlayerConn);
-  peer.on('disconnected', () => { toast('Переподключение…'); peer.reconnect(); });
-  peer.on('error', err => { if(err.type !== 'peer-unavailable') console.warn(err); });
-
-  window.onbeforeunload = () => hostState && hostState.status === 'assigned' ? 'Игра идёт! Точно закрыть?' : null;
-
-  syncHostView();
-}
-
-function tryHostPeer(code){
-  return new Promise((resolve, reject) => {
-    const p = new Peer('santa-' + code, {
-      debug: 0,
-      host: 'peer.metered.live',
-      port: 443,
-      secure: true,
-      config: {
-        iceServers: [
-          { urls: "stun:stun.relay.metered.ca:80" },
-          {
-            urls: "turn:global.relay.metered.ca:80",
-            username: "e2dd02c3eafe0de87d10c880",
-            credential: "BGWfeOYW58oOMtQb"
-          },
-          {
-            urls: "turn:global.relay.metered.ca:80?transport=tcp",
-            username: "e2dd02c3eafe0de87d10c880",
-            credential: "BGWfeOYW58oOMtQb"
-          },
-          {
-            urls: "turn:global.relay.metered.ca:443",
-            username: "e2dd02c3eafe0de87d10c880",
-            credential: "BGWfeOYW58oOMtQb"
-          },
-          {
-            urls: "turns:global.relay.metered.ca:443?transport=tcp",
-            username: "e2dd02c3eafe0de87d10c880",
-            credential: "BGWfeOYW58oOMtQb"
-          }
-        ]
-      }
-    });
-    const t = setTimeout(() => { try{ p.destroy(); }catch(e){} reject('timeout'); }, 15000);
-    p.on('open', () => { clearTimeout(t); resolve(p); });
-    p.on('error', err => { clearTimeout(t); try{ p.destroy(); }catch(e){} reject(err); });
-  });
-}
-
-function handlePlayerConn(conn){
-  let uid = null;
-  conn.on('data', msg => {
-    if(!msg || typeof msg !== 'object') return;
-    if(msg.type === 'join'){
-      if(!msg.uid || !msg.name) return;
-      if(msg.uid === me.uid){ conn.close(); return; }
-      uid = msg.uid;
-      conns[uid] = conn;
-      hostState.players[uid] = {
-        name: String(msg.name).slice(0,30),
-        revealed: hostState.players[uid] ? hostState.players[uid].revealed : false
-      };
-      broadcast(); syncHostView();
-    } else if(msg.type === 'revealed' && uid && hostState.players[uid]){
-      hostState.players[uid].revealed = true;
-      broadcast(); syncHostView();
+    try {
+        roomCode = genCode();
+        hostState = {
+            players: { [me.uid]: { name, revealed:false } },
+            exclusions: {},
+            cards: {},
+            status: 'lobby'
+        };
+        await initPeerAndJoin(roomCode, true);
+        syncHostView();
+    } catch(e) {
+        console.error(e);
+        toast('Не удалось создать комнату. Проверьте ключ API.');
+    } finally {
+        $('btnCreate').disabled = false;
+        $('btnCreate').textContent = 'Создать комнату';
     }
-  });
-  conn.on('close', () => {
-    if(!uid) return;
-    delete conns[uid];
-    if(hostState.status === 'lobby') delete hostState.players[uid];
-    broadcast(); syncHostView();
-  });
-  conn.on('error', () => {});
 }
 
-function sendStateTo(uid, conn){
-  if(!conn || !conn.open) return;
-  try {
-    conn.send({
-      type:'state',
-      players: hostState.players,
-      exclusions: hostState.exclusions,
-      status: hostState.status,
-      myCard: hostState.cards[uid] || null
-    });
-  } catch(e){}
-}
-function broadcast(){
-  Object.entries(conns).forEach(([uid, conn]) => sendStateTo(uid, conn));
-}
 function syncHostView(){
-  view.players = hostState.players;
-  view.exclusions = hostState.exclusions;
-  view.status = hostState.status;
-  view.myCard = hostState.cards[me.uid] || null;
-  view.revealed = hostState.players[me.uid] ? hostState.players[me.uid].revealed : false;
-  render();
+    view.players = hostState.players;
+    view.exclusions = hostState.exclusions;
+    view.status = hostState.status;
+    view.myCard = hostState.cards[me.uid] || null;
+    view.revealed = hostState.players[me.uid] ? hostState.players[me.uid].revealed : false;
+    render();
 }
 
 function hostAddExclusion(){
-  const a = $('selA').value, b = $('selB').value;
-  if(!a || !b || a === b) return toast('Выберите двух разных игроков');
-  const dup = Object.values(hostState.exclusions).some(e =>
-    (e.a===a && e.b===b) || (e.a===b && e.b===a));
-  if(dup) return toast('Такая пара уже есть');
-  hostState.exclusions[Date.now().toString(36)] = { a, b };
-  broadcast(); syncHostView();
+    const a = $('selA').value, b = $('selB').value;
+    if(!a || !b || a === b) return toast('Выберите двух разных игроков');
+    const dup = Object.values(hostState.exclusions).some(e => (e.a===a && e.b===b) || (e.a===b && e.b===a));
+    if(dup) return toast('Такая пара уже есть');
+    hostState.exclusions[Date.now().toString(36)] = { a, b };
+    broadcast(); syncHostView();
 }
 function hostRemoveExclusion(id){ delete hostState.exclusions[id]; broadcast(); syncHostView(); }
 
 function hostKick(uid){
-  if(conns[uid]){
-    try { conns[uid].send({ type:'kicked' }); } catch(e){}
-    try { conns[uid].close(); } catch(e){}
-    delete conns[uid];
-  }
-  delete hostState.players[uid];
-  broadcast(); syncHostView();
+    if(peer) { peer.send({ type:'kicked' }); }
+    delete hostState.players[uid];
+    broadcast(); syncHostView();
 }
 
 function hostDraw(){
-  const uids = Object.keys(hostState.players);
-  const n = uids.length;
-  if(n < 2) return toast('Нужно минимум 2 игрока');
+    const uids = Object.keys(hostState.players);
+    const n = uids.length;
+    if(n < 2) return toast('Нужно минимум 2 игрока');
 
-  const names = {}; uids.forEach(u => names[u] = hostState.players[u].name);
-  const forbidden = new Set();
-  Object.values(hostState.exclusions).forEach(e => {
-    if(names[e.a] && names[e.b]){
-      forbidden.add(e.a + '>' + e.b);
-      forbidden.add(e.b + '>' + e.a);
-    }
-  });
+    const names = {}; uids.forEach(u => names[u] = hostState.players[u].name);
+    const forbidden = new Set();
+    Object.values(hostState.exclusions).forEach(e => {
+        if(names[e.a] && names[e.b]){
+            forbidden.add(e.a + '>' + e.b);
+            forbidden.add(e.b + '>' + e.a);
+        }
+    });
 
-  const idx = [...Array(n).keys()];
-  const order = shuffle([...idx]);
-  const res = new Array(n).fill(-1);
-  const used = new Array(n).fill(false);
-  let ok = false, steps = 0;
+    const idx = [...Array(n).keys()];
+    const order = shuffle([...idx]);
+    const res = new Array(n).fill(-1);
+    const used = new Array(n).fill(false);
+    let ok = false, steps = 0;
 
-  (function bt(k){
-    if(ok || ++steps > 300000) return;
-    if(k === n){ ok = true; return; }
-    const g = order[k];
-    const cands = shuffle(idx.filter(t =>
-      t !== g && !used[t] && !forbidden.has(uids[g] + '>' + uids[t])));
-    for(const t of cands){
-      res[g] = t; used[t] = true;
-      bt(k + 1);
-      if(ok) return;
-      used[t] = false; res[g] = -1;
-    }
-  })(0);
+    (function bt(k){
+        if(ok || ++steps > 300000) return;
+        if(k === n){ ok = true; return; }
+        const g = order[k];
+        const cands = shuffle(idx.filter(t => t !== g && !used[t] && !forbidden.has(uids[g] + '>' + uids[t])));
+        for(const t of cands){
+            res[g] = t; used[t] = true;
+            bt(k + 1);
+            if(ok) return;
+            used[t] = false; res[g] = -1;
+        }
+    })(0);
 
-  if(!ok) return toast('Слишком много запретов — невозможно распределить.');
+    if(!ok) return toast('Слишком много запретов — невозможно распределить.');
 
-  hostState.cards = {};
-  uids.forEach((u, i) => {
-    hostState.cards[u] = { targetUid: uids[res[i]], targetName: names[uids[res[i]]] };
-    hostState.players[u].revealed = false;
-  });
-  hostState.status = 'assigned';
-  broadcast(); syncHostView();
+    hostState.cards = {};
+    uids.forEach((u, i) => {
+        hostState.cards[u] = { targetUid: uids[res[i]], targetName: names[uids[res[i]]] };
+        hostState.players[u].revealed = false;
+    });
+    hostState.status = 'assigned';
+    broadcast(); syncHostView();
 }
 
 function hostReset(){
-  hostState.status = 'lobby';
-  hostState.cards = {};
-  Object.keys(hostState.players).forEach(u => hostState.players[u].revealed = false);
-  broadcast(); syncHostView();
+    hostState.status = 'lobby';
+    hostState.cards = {};
+    Object.keys(hostState.players).forEach(u => hostState.players[u].revealed = false);
+    broadcast(); syncHostView();
 }
 
 function hostMarkRevealed(){
-  hostState.players[me.uid].revealed = true;
-  broadcast(); syncHostView();
+    hostState.players[me.uid].revealed = true;
+    broadcast(); syncHostView();
 }
 
 /* ══════════════════ ИГРОК ══════════════════ */
 async function joinRoom(){
-  const name = $('inName').value.trim().replace(/\s+/g,' ');
-  const code = $('inCode').value.trim().toUpperCase();
-  if(!name){ toast('Введите имя'); $('inName').focus(); return; }
-  if(code.length !== 5){ toast('Код — 5 символов'); $('inCode').focus(); return; }
+    const name = $('inName').value.trim().replace(/\s+/g,' ');
+    const code = $('inCode').value.trim().toUpperCase();
+    if(!name){ toast('Введите имя'); $('inName').focus(); return; }
+    if(code.length !== 5){ toast('Код — 5 символов'); $('inCode').focus(); return; }
 
-  me.name = name; me.isHost = false; roomCode = code;
-  localStorage.setItem('santa_name', name);
+    me.name = name; me.isHost = false; roomCode = code;
+    localStorage.setItem('santa_name', name);
 
-  $('btnJoin').disabled = true;
-  $('btnJoin').textContent = '…';
-  try {
-    await connectToHost();
-    render();
-  } catch(e){
-    toast('Комната не найдена или хост оффлайн');
-  }
-  $('btnJoin').disabled = false;
-  $('btnJoin').textContent = 'Войти';
-}
-
-function connectToHost(){
-  return new Promise((resolve, reject) => {
-    if(peer){ try{ peer.destroy(); }catch(e){} }
+    $('btnJoin').disabled = true;
+    $('btnJoin').textContent = '…';
     
-    peer = new Peer({
-      debug: 0,
-      host: 'peer.metered.live',
-      port: 443,
-      secure: true,
-      config: {
-        iceServers: [
-          { urls: "stun:stun.relay.metered.ca:80" },
-          {
-            urls: "turn:global.relay.metered.ca:80",
-            username: "e2dd02c3eafe0de87d10c880",
-            credential: "BGWfeOYW58oOMtQb"
-          },
-          {
-            urls: "turn:global.relay.metered.ca:80?transport=tcp",
-            username: "e2dd02c3eafe0de87d10c880",
-            credential: "BGWfeOYW58oOMtQb"
-          },
-          {
-            urls: "turn:global.relay.metered.ca:443",
-            username: "e2dd02c3eafe0de87d10c880",
-            credential: "BGWfeOYW58oOMtQb"
-          },
-          {
-            urls: "turns:global.relay.metered.ca:443?transport=tcp",
-            username: "e2dd02c3eafe0de87d10c880",
-            credential: "BGWfeOYW58oOMtQb"
-          }
-        ]
-      }
-    });
-
-    const t = setTimeout(() => { try{ peer.destroy(); }catch(e){} reject('timeout'); }, 15000);
-
-    peer.on('open', () => {
-      const conn = peer.connect('santa-' + roomCode, { reliable: true });
-      conn.on('open', () => {
-        clearTimeout(t);
-        conns = { host: conn };
-        conn.send({ type:'join', uid: me.uid, name: me.name });
-        resolve();
-      });
-      conn.on('data', handleHostMessage);
-      conn.on('close', () => {
-        if(me.isHost || !roomCode) return;
-        toast('Связь потеряна, переподключение…');
-        setTimeout(() => { if(!me.isHost && roomCode) connectToHost().catch(()=>{}); }, 3000);
-      });
-      conn.on('error', () => {});
-    });
-
-    peer.on('error', err => {
-      clearTimeout(t);
-      if(err.type === 'peer-unavailable') reject(new Error('not found'));
-      else reject(err);
-    });
-  });
-}
-
-function handleHostMessage(msg){
-  if(!msg || typeof msg !== 'object') return;
-  if(msg.type === 'state'){
-    view.players = msg.players || {};
-    view.exclusions = msg.exclusions || {};
-    view.status = msg.status || 'lobby';
-    view.myCard = msg.myCard || null;
-    view.revealed = (msg.players && msg.players[me.uid] && msg.players[me.uid].revealed) || false;
-    render();
-  } else if(msg.type === 'kicked'){
-    toast('Вас удалили из комнаты');
-    cleanup(); show('s-enter');
-  }
+    try {
+        await initPeerAndJoin(roomCode, false);
+        // Отправляем хосту запрос на вход
+        peer.send({ type:'join', uid: me.uid, name: me.name });
+        render();
+    } catch(e) {
+        console.error(e);
+        toast('Комната не найдена или хост оффлайн');
+    } finally {
+        $('btnJoin').disabled = false;
+        $('btnJoin').textContent = 'Войти';
+    }
 }
 
 function playerReveal(){
-  view.revealed = true;
-  if(conns.host && conns.host.open){
-    try { conns.host.send({ type:'revealed' }); } catch(e){}
-  }
-  render();
+    view.revealed = true;
+    if(peer) peer.send({ type: 'revealed', uid: me.uid });
+    render();
 }
 
 function leave(){
-  if(peer){ try{ peer.destroy(); }catch(e){} }
-  if(conns.host){ try{ conns.host.close(); }catch(e){} }
-  cleanup();
-  show('s-enter');
-}
-function cleanup(){
-  me.isHost = false; roomCode = null; peer = null; conns = {}; hostState = null;
-  view = { players:{}, exclusions:{}, status:'lobby', myCard:null, revealed:false };
-  window.onbeforeunload = null;
+    if(peer){ try{ peer.leave(); }catch(e){} }
+    me.isHost = false; roomCode = null; peer = null; hostState = null;
+    view = { players:{}, exclusions:{}, status:'lobby', myCard:null, revealed:false };
+    show('s-enter');
 }
 
 /* ══════════════════ РЕНДЕР ══════════════════ */
 function render(){
-  if(!roomCode) return;
-  if(view.status === 'assigned'){
-    if(view.myCard && !view.revealed){ show('s-card'); renderCard(); }
-    else { show('s-wait'); renderWait(); }
-  } else { show('s-lobby'); renderLobby(); }
+    if(!roomCode) return;
+    if(view.status === 'assigned'){
+        if(view.myCard && !view.revealed){ show('s-card'); renderCard(); }
+        else { show('s-wait'); renderWait(); }
+    } else { show('s-lobby'); renderLobby(); }
 }
 
 function renderLobby(){
-  const isHost = me.isHost;
-  $('roombar').style.display = isHost ? 'flex' : 'none';
-  if(isHost) $('roomCode').textContent = roomCode;
-  $('hostPanel').style.display  = isHost ? 'block' : 'none';
-  $('guestPanel').style.display = isHost ? 'none'  : 'block';
-  $('btnDraw').style.display    = isHost ? 'block' : 'none';
+    const isHost = me.isHost;
+    $('roombar').style.display = isHost ? 'flex' : 'none';
+    if(isHost) $('roomCode').textContent = roomCode;
+    $('hostPanel').style.display  = isHost ? 'block' : 'none';
+    $('guestPanel').style.display = isHost ? 'none'  : 'block';
+    $('btnDraw').style.display    = isHost ? 'block' : 'none';
 
-  const entries = Object.entries(view.players);
-  $('playerCount').textContent = entries.length;
+    const entries = Object.entries(view.players);
+    $('playerCount').textContent = entries.length;
 
-  const box = $('playersList'); box.innerHTML = '';
-  if(!entries.length) box.innerHTML = '<div class="empty">Пока никого нет</div>';
-  entries.forEach(([uid, p], i) => {
-    const row = document.createElement('div');
-    row.className = 'row';
-    let tags = '';
-    if(isHost && uid === me.uid) tags += '<span class="tag">хост</span>';
-    if(uid === me.uid) tags += '<span class="tag me">вы</span>';
-    row.innerHTML = '<span class="idx">' + (i+1) + '</span><span class="pname">' + esc(p.name) + tags + '</span>';
-    if(isHost && uid !== me.uid){
-      const b = document.createElement('button');
-      b.className = 'del'; b.textContent = '✕';
-      b.onclick = () => hostKick(uid);
-      row.appendChild(b);
-    }
-    box.appendChild(row);
-  });
-
-  const selA = $('selA'), selB = $('selB');
-  const va = selA.value, vb = selB.value;
-  [selA, selB].forEach(sel => {
-    sel.innerHTML = '';
-    entries.forEach(([uid, p]) => {
-      const o = document.createElement('option'); o.value = uid; o.textContent = p.name; sel.appendChild(o);
+    const box = $('playersList'); box.innerHTML = '';
+    if(!entries.length) box.innerHTML = '<div class="empty">Пока никого нет</div>';
+    entries.forEach(([uid, p], i) => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        let tags = '';
+        if(isHost && uid === me.uid) tags += '<span class="tag">хост</span>';
+        if(uid === me.uid) tags += '<span class="tag me">вы</span>';
+        row.innerHTML = '<span class="idx">' + (i+1) + '</span><span class="pname">' + esc(p.name) + tags + '</span>';
+        if(isHost && uid !== me.uid){
+            const b = document.createElement('button');
+            b.className = 'del'; b.textContent = '✕';
+            b.onclick = () => hostKick(uid);
+            row.appendChild(b);
+        }
+        box.appendChild(row);
     });
-  });
-  if(va && view.players[va]) selA.value = va;
-  if(vb && view.players[vb]) selB.value = vb;
-  else if(entries.length > 1) selB.value = entries[1][0];
 
-  const exBox = $('exList'); exBox.innerHTML = '';
-  const exs = Object.entries(view.exclusions);
-  if(!exs.length) exBox.innerHTML = '<div class="empty">Запретов нет</div>';
-  exs.forEach(([id, ex]) => {
-    const a = view.players[ex.a], b = view.players[ex.b];
-    if(!a || !b) return;
-    const row = document.createElement('div');
-    row.className = 'row';
-    row.innerHTML = '<span class="pname">' + esc(a.name) + ' <span class="arrow">⇄</span> ' + esc(b.name) + '</span>';
+    const selA = $('selA'), selB = $('selB');
+    const va = selA.value, vb = selB.value;
+    [selA, selB].forEach(sel => {
+        sel.innerHTML = '';
+        entries.forEach(([uid, p]) => {
+            const o = document.createElement('option'); o.value = uid; o.textContent = p.name; sel.appendChild(o);
+        });
+    });
+    if(va && view.players[va]) selA.value = va;
+    if(vb && view.players[vb]) selB.value = vb;
+    else if(entries.length > 1) selB.value = entries[1][0];
+
+    const exBox = $('exList'); exBox.innerHTML = '';
+    const exs = Object.entries(view.exclusions);
+    if(!exs.length) exBox.innerHTML = '<div class="empty">Запретов нет</div>';
+    exs.forEach(([id, ex]) => {
+        const a = view.players[ex.a], b = view.players[ex.b];
+        if(!a || !b) return;
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = '<span class="pname">' + esc(a.name) + ' <span class="arrow">⇄</span> ' + esc(b.name) + '</span>';
+        if(isHost){
+            const btn = document.createElement('button');
+            btn.className = 'del'; btn.textContent = '✕';
+            btn.onclick = () => hostRemoveExclusion(id);
+            row.appendChild(btn);
+        }
+        exBox.appendChild(row);
+    });
+
     if(isHost){
-      const btn = document.createElement('button');
-      btn.className = 'del'; btn.textContent = '✕';
-      btn.onclick = () => hostRemoveExclusion(id);
-      row.appendChild(btn);
+        $('btnDraw').disabled = entries.length < 2;
+        $('btnDraw').textContent = entries.length < 2
+            ? 'Нужно минимум 2 игрока'
+            : 'Провести жеребьёвку (' + entries.length + ')';
     }
-    exBox.appendChild(row);
-  });
-
-  if(isHost){
-    $('btnDraw').disabled = entries.length < 2;
-    $('btnDraw').textContent = entries.length < 2
-      ? 'Нужно минимум 2 игрока'
-      : 'Провести жеребьёвку (' + entries.length + ')';
-  }
 }
 
 let lastCardKey = null;
 function renderCard(){
-  $('meName').textContent = (view.players[me.uid] && view.players[me.uid].name) || me.name || '';
-  const key = view.myCard ? view.myCard.targetUid : '';
-  if(lastCardKey !== key){
-    lastCardKey = key;
-    $('targetName').textContent = view.myCard ? view.myCard.targetName : '—';
-    $('card').classList.remove('flipped');
-    $('btnGot').disabled = true;
-  }
+    $('meName').textContent = (view.players[me.uid] && view.players[me.uid].name) || me.name || '';
+    const key = view.myCard ? view.myCard.targetUid : '';
+    if(lastCardKey !== key){
+        lastCardKey = key;
+        $('targetName').textContent = view.myCard ? view.myCard.targetName : '—';
+        $('card').classList.remove('flipped');
+        $('btnGot').disabled = true;
+    }
 }
 
 function renderWait(){
-  const entries = Object.values(view.players);
-  const total = entries.length;
-  const done  = entries.filter(p => p.revealed).length;
-  const pct   = total ? Math.round(done / total * 100) : 0;
+    const entries = Object.values(view.players);
+    const total = entries.length;
+    const done  = entries.filter(p => p.revealed).length;
+    const pct   = total ? Math.round(done / total * 100) : 0;
 
-  $('barFill').style.width = pct + '%';
-  $('waitProgress').textContent = 'Открыли карточку: ' + done + ' из ' + total;
-  $('waitEmoji').textContent  = done === total ? '🎉' : '⏳';
-  $('waitTitle').textContent  = done === total ? 'Все готовы!' : 'Ждём остальных';
-  $('waitSub').innerHTML = done === total
-    ? 'Каждый узнал, кому дарит подарок.<br>Теперь — за покупками!'
-    : 'Остальные открывают свои карточки.';
-  $('btnReset').style.display = me.isHost ? 'block' : 'none';
+    $('barFill').style.width = pct + '%';
+    $('waitProgress').textContent = 'Открыли карточку: ' + done + ' из ' + total;
+    $('waitEmoji').textContent  = done === total ? '🎉' : '⏳';
+    $('waitTitle').textContent  = done === total ? 'Все готовы!' : 'Ждём остальных';
+    $('waitSub').innerHTML = done === total
+        ? 'Каждый узнал, кому дарит подарок.<br>Теперь — за покупками!'
+        : 'Остальные открывают свои карточки.';
+    $('btnReset').style.display = me.isHost ? 'block' : 'none';
 }
 
 /* ══════════════════ СОБЫТИЯ ══════════════════ */
@@ -659,30 +547,26 @@ $('btnAddEx').onclick = hostAddExclusion;
 $('btnDraw').onclick  = hostDraw;
 
 $('btnCopy').onclick = async () => {
-  if(location.protocol === 'file:'){
-    toast('Открыто как файл. Загрузите на хостинг — тогда ссылка заработает.');
-    return;
-  }
-  const link = location.origin + location.pathname + '?room=' + roomCode;
-  try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); }
-  catch(e){ prompt('Скопируйте ссылку:', link); }
+    const link = location.origin + location.pathname + '?room=' + roomCode;
+    try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); }
+    catch(e){ prompt('Скопируйте ссылку:', link); }
 };
 
 $('card').addEventListener('click', () => {
-  const card = $('card');
-  if(card.classList.contains('flipped')) return;
-  card.classList.add('flipped');
-  if(navigator.vibrate) navigator.vibrate(35);
-  $('btnGot').disabled = false;
+    const card = $('card');
+    if(card.classList.contains('flipped')) return;
+    card.classList.add('flipped');
+    if(navigator.vibrate) navigator.vibrate(35);
+    $('btnGot').disabled = false;
 });
 
 $('btnGot').onclick = () => {
-  if(me.isHost) hostMarkRevealed();
-  else playerReveal();
+    if(me.isHost) hostMarkRevealed();
+    else playerReveal();
 };
 
 $('btnReset').onclick = () => {
-  if(confirm('Сбросить результаты и вернуться в лобби?')) hostReset();
+    if(confirm('Сбросить результаты и вернуться в лобби?')) hostReset();
 };
 
 $('btnLeave').onclick  = leave;
@@ -697,4 +581,4 @@ if(urlCode) $('inCode').value = urlCode.toUpperCase();
 })();
 </script>
 </body>
-</html>
+  </html>
