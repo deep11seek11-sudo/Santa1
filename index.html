@@ -32,14 +32,12 @@ body{
 .screen.active{display:flex}
 @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
 
-/* Типографика */
 .hero{text-align:center;padding:10px 0 20px}
 .hero-emoji{font-size:64px;line-height:1;filter:drop-shadow(0 12px 24px rgba(230,57,70,.4)); margin-bottom: 10px;}
 h1{font-size:28px;margin:10px 0 8px;letter-spacing:-.03em; font-weight: 800; background: linear-gradient(135deg, #fff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
 .sub{margin:0;color:var(--text-muted);font-size:15px;line-height:1.5; font-weight: 400;}
 h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:24px 0 12px;font-weight:700;display:flex;align-items:center;gap:8px}
 
-/* Инпуты */
 .lbl{display:block;font-size:13px;color:var(--text-muted);margin:16px 0 8px;font-weight:600}
 input[type=text],input[type=date],select{
   width:100%; padding:16px; border-radius:16px; border:1px solid var(--border-color);
@@ -51,7 +49,6 @@ input[type=text]:focus,select:focus{border-color:var(--accent-red); background:r
 select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,#8b93ad 50%),linear-gradient(135deg,#8b93ad 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
 option{background:#1a1f36;color:#eef1f8}
 
-/* Кнопки */
 .btn{border:none;border-radius:16px;padding:18px;font-size:16px;font-weight:700;font-family:inherit;
 cursor:pointer;width:100%;transition:all .15s ease; display:flex; justify-content: center; align-items: center; gap: 8px;}
 .btn:active{transform:scale(.97)}
@@ -60,16 +57,16 @@ cursor:pointer;width:100%;transition:all .15s ease; display:flex; justify-conten
 .btn-success{background:linear-gradient(160deg,#2ec4b6,#146b62);color:#fff;box-shadow:0 8px 24px rgba(42,157,143,.35)}
 .btn-ghost{background:var(--bg-panel);color:var(--text-main);border:1px solid var(--border-color)}
 .btn-ghost:hover{background:var(--bg-panel-hover)}
+.btn-danger{background:linear-gradient(160deg,#ff4d5a,#bf1220);color:#fff;box-shadow:0 8px 24px rgba(230,57,70,.35)}
 .btn.small{padding:12px;font-size:14px; border-radius: 12px;}
 .btn:disabled{opacity:.4;pointer-events:none; filter: grayscale(1)}
 
-/* Карточки игроков */
 .row{display:flex;align-items:flex-start;gap:12px;background:var(--bg-panel);border:1px solid var(--border-color);
 border-radius:16px;padding:14px;margin-bottom:10px; animation:fadeUp .3s ease; transition: all .2s;}
 .idx{width:28px;height:28px;flex:none;border-radius:50%;background:rgba(255,255,255,.08);color:#9aa6c4;
 display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:2px}
 .p-info{flex:1;display:flex;flex-direction:column;gap:6px}
-.pname{font-size:16px;font-weight:600; display: flex; align-items: center;}
+.pname{font-size:16px;font-weight:600; display: flex; align-items: center; flex-wrap: wrap;}
 .pwish{font-size:13px;color:#9fe4d8;background: rgba(42,157,143,0.1); padding: 6px 10px; border-radius: 8px; line-height:1.4}
 .tag{font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:20px;
 background:rgba(230,57,70,.2);color:#ff9aa2;font-weight:800;margin-left:8px}
@@ -78,7 +75,6 @@ background:rgba(230,57,70,.2);color:#ff9aa2;font-weight:800;margin-left:8px}
 .del:hover{background:rgba(230,57,70,0.2); color: #ff4d5a}
 .empty{color:var(--text-muted);font-size:14px;padding:12px;font-style:italic; text-align: center;}
 
-/* Комната */
 .roombar{display:flex;align-items:center;justify-content:space-between;gap:12px; background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
 border:1px solid var(--border-color);border-radius:20px;padding:16px 20px;margin-top:6px; box-shadow: var(--shadow);}
 .code-big{font-size:32px;font-weight:800;letter-spacing:.15em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -89,7 +85,6 @@ border-radius:16px;padding:16px;font-size:14px;text-align:center;margin-top:20px
 .input-row{display:flex;gap:10px}
 .input-row input{flex:1;min-width:0}
 
-/* Карточка подарка */
 .card{position:relative;width:100%;height:min(56vh,420px);perspective:1400px;cursor:pointer;user-select:none; margin-top: 10px;}
 .card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d; transition:transform .8s cubic-bezier(.2,.85,.25,1)}
 .card.flipped .card-inner{transform:rotateY(180deg)}
@@ -105,23 +100,28 @@ background:radial-gradient(400px 200px at 50% 0%,rgba(255,255,255,.15),transpare
 .card-target{font-size:clamp(28px,9vw,42px);font-weight:900;letter-spacing:-.03em;margin:14px 0; line-height:1.1;word-break:break-word;text-shadow:0 6px 20px rgba(0,0,0,.3)}
 .card-wish{font-size:14px;background:rgba(0,0,0,.2);padding:12px 16px;border-radius:14px;margin-bottom:18px; font-weight: 500; backdrop-filter: blur(4px);}
 
-/* Прогресс */
 .bar{height:10px;border-radius:20px;background:rgba(255,255,255,.08);overflow:hidden;margin:12px 0;}
 .bar-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#2ec4b6,#7fe0d1);transition:width .5s ease}
 .pass-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px; padding: 20px;}
 .big-emoji{font-size:64px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 12px 24px rgba(0,0,0,.4)); animation: float 3s ease-in-out infinite;}
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
-/* Уведомления */
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:rgba(43,51,80,0.95);color:#eef1f8;
 padding:14px 24px;border-radius:16px;font-size:14px;font-weight:600;max-width:88vw;text-align:center;
 box-shadow:0 12px 30px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1); backdrop-filter: blur(8px);
 opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);z-index:99}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* Панели */
 .panel { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; margin-top: 16px; }
 .spacer{flex:1;min-height:20px}
+
+/* Дополнительные стили */
+.banner { padding: 12px 16px; border-radius: 12px; text-align: center; font-size: 13px; font-weight: 600; margin: 12px 0; line-height: 1.4; }
+.banner-warn { background: rgba(230,57,70,0.15); border: 1px solid rgba(230,57,70,0.3); color: #ff9aa2; }
+.banner-info { background: rgba(42,157,143,0.1); border: 1px solid rgba(42,157,143,0.2); color: #9fe4d8; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
+.dot-on { background: #4ade80; box-shadow: 0 0 8px rgba(74,222,128,0.6); }
+.dot-off { background: #6b7280; }
 </style>
 </head>
 <body>
@@ -136,10 +136,12 @@ opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);z
 
     <label class="lbl">Ваше имя</label>
     <input id="inName" type="text" placeholder="Например, Аня" autocomplete="off">
-    
+
     <label class="lbl">Пожелания к подарку (необязательно)</label>
     <input id="inWish" type="text" placeholder="Кружка, цвет: синий..." autocomplete="off">
-    
+
+    <button class="btn btn-ghost" id="btnReturn" style="display:none;margin-top:16px;"></button>
+
     <div class="spacer"></div>
     <button class="btn btn-primary" id="btnCreate">Создать комнату</button>
     <div class="or">— или войти по коду —</div>
@@ -152,36 +154,41 @@ opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);z
   <section id="s-lobby" class="screen">
     <div class="roombar" id="roombar">
       <div>
-        <div class="lbl-mini" style="color:var(--text-muted); font-size:11px; letter-spacing:1px; text-transform:uppercase; font-weight:800;">Код комнаты</div>
+        <div style="color:var(--text-muted); font-size:11px; letter-spacing:1px; text-transform:uppercase; font-weight:800;">Код комнаты</div>
         <div class="code-big" id="roomCode">—</div>
       </div>
       <button class="btn btn-ghost small" id="btnCopy" style="width:auto;">Ссылка</button>
     </div>
-    
+
+    <div id="hostOfflineBanner" class="banner banner-warn" style="display:none;">
+      ⚠️ Хост сейчас не в сети. Ждём его возвращения.<br>
+      <span style="font-weight:400;opacity:.85;">Пока хоста нет, провести жеребьёвку и обновить статус невозможно.</span>
+    </div>
+
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 24px;">
-      <h2 style="margin:0;">Игроки <span class="count" id="playerCount" style="background:var(--accent-red); padding:2px 8px; border-radius:12px; color:#fff; font-size:12px; margin-left:4px;">0</span></h2>
+      <h2 style="margin:0;">Игроки <span id="playerCount" style="background:var(--accent-red); padding:2px 8px; border-radius:12px; color:#fff; font-size:12px; margin-left:4px;">0</span></h2>
       <button class="btn btn-ghost small" id="btnSync" style="width:auto; padding:8px 14px; border-radius:20px;">🔄 Обновить</button>
     </div>
-    
+
     <div id="playersList" style="margin-top:12px;"></div>
 
     <div id="wishEditPanel" class="panel" style="display:none;">
       <h2 style="margin:0 0 10px; font-size:11px;">Моё пожелание</h2>
       <input id="inEditWish" type="text" placeholder="Что хотите в подарок?" autocomplete="off" style="margin-bottom:10px;">
       <button class="btn btn-ghost small" id="btnSaveWish">Сохранить пожелание</button>
-      <p class="hint" id="wishDeadlineHint" style="font-size:12px; color:var(--text-muted); text-align:center; margin-top:8px;"></p>
+      <p id="wishDeadlineHint" style="font-size:12px; color:var(--text-muted); text-align:center; margin-top:8px;"></p>
     </div>
 
     <div id="hostPanel">
       <div class="panel">
-        <h2 style="margin:0 0 10px; font-size:11px;">Настройки дедлайна</h2>
+        <h2 style="margin:0 0 10px; font-size:11px;">Дедлайн для пожеланий</h2>
         <input type="date" id="inDeadline" style="margin-bottom:10px;">
         <button class="btn btn-ghost small" id="btnSaveDeadline">Установить дедлайн</button>
       </div>
 
       <div class="panel">
         <h2 style="margin:0 0 10px; font-size:11px;">Запреты пар</h2>
-        <div class="select-row" style="display:flex; gap:8px; margin-bottom:10px;">
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
           <select id="selA" style="padding:10px; border-radius:12px; font-size:14px;"></select>
           <div style="display:flex; align-items:center; color:var(--text-muted);">⇄</div>
           <select id="selB" style="padding:10px; border-radius:12px; font-size:14px;"></select>
@@ -194,15 +201,16 @@ opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);z
     <div id="guestPanel" class="guest-note" style="display:none;">
       ⏳ Хост настраивает игру.<br>Ждём, пока он запустит жеребьёвку…
     </div>
-    
+
     <div class="spacer"></div>
-    
-    <button class="btn btn-primary" id="btnDraw" style="margin-top: 20px;">Провести жеребьёвку</button>
+
+    <button class="btn btn-primary" id="btnDraw" style="margin-top: 20px; display:none;">Провести жеребьёвку</button>
     <button class="btn btn-ghost small" id="btnLeave" style="margin-top:12px; background: transparent; border-color: rgba(255,255,255,0.05); color: var(--text-muted);">Выйти из комнаты</button>
+    <button class="btn btn-danger small" id="btnDeleteRoom" style="margin-top:8px; display:none;">Удалить комнату для всех</button>
   </section>
 
   <section id="s-card" class="screen">
-    <div class="topbar" style="text-align:center; padding:10px 0;"><span class="who" style="font-size:15px; color:var(--text-muted);">Вы: <b id="meName" style="color:var(--text-main);">—</b></span></div>
+    <div style="text-align:center; padding:10px 0;"><span style="font-size:15px; color:var(--text-muted);">Вы: <b id="meName" style="color:var(--text-main);">—</b></span></div>
     <div class="card" id="card">
       <div class="card-inner">
         <div class="card-face card-front">
@@ -229,9 +237,10 @@ opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);z
       <p class="sub" id="waitSub"></p>
     </div>
     <div class="bar"><div class="bar-fill" id="barFill"></div></div>
-    <p class="hint" id="waitProgress" style="font-size:13px; color:var(--text-muted); font-weight:600;"></p>
-    <button class="btn btn-ghost" id="btnReset" style="margin-top:24px;display:none">Хост: сбросить и заново</button>
+    <p id="waitProgress" style="font-size:13px; color:var(--text-muted); font-weight:600; text-align:center;"></p>
+    <button class="btn btn-ghost" id="btnReset" style="margin-top:24px;display:none">Сбросить результаты</button>
     <button class="btn btn-ghost small" id="btnLeave2" style="margin-top:12px; background: transparent; border-color: rgba(255,255,255,0.05); color: var(--text-muted);">Выйти из комнаты</button>
+    <button class="btn btn-danger small" id="btnDeleteRoom2" style="margin-top:8px;display:none;">Удалить комнату для всех</button>
   </section>
 
 </div>
@@ -242,6 +251,7 @@ opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);z
 (function(){
 'use strict';
 
+/* ══════════════════ УТИЛИТЫ ══════════════════ */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -249,7 +259,7 @@ const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 let toastTimer;
 function toast(msg){
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2800);
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
 }
 let currentScreen = null;
 function show(id){
@@ -272,607 +282,1027 @@ function getUid(){
   return uid;
 }
 
+/* ══════════════════ СОСТОЯНИЕ ══════════════════ */
 const me = { uid: getUid(), name: null, wish: '', isHost: false };
+
 let roomCode = null;
 let peer = null;
-let hostState = null;
-let view = { players:{}, exclusions:{}, status:'lobby', myCard:null, revealed:false, deadline:null };
-let syncInterval = null;
-let joinPingInterval = null;
+let peerReady = false;
 let isConnecting = false;
+
+let hostPeerId = null;       // peerId хоста (для игрока)
+let hostLastSeen = 0;        // когда последний раз слышали хоста
+
+let hostState = null;        // только у хоста: { players, cards, exclusions, banned, status, deadline }
+
+// Общее представление. У всех участников и хоста.
+let view = {
+  players: {},               // { uid: { name, revealed, isHost, lastSeen, peerId } }
+  exclusions: {},
+  banned: [],
+  status: 'lobby',
+  deadline: null,
+  myCard: null,              // { targetUid, targetName, targetWish }
+  hostOnline: false
+};
+
+let heartbeatTimer = null;
+let hostCheckTimer = null;
+let lastCardKey = null;
 
 /* ══════════════════ METERED SDK ══════════════════ */
 function getMeteredPeer() {
-    const apiKey = "pk_live_20ac96349620fbe940cda4dabd3ba1d52352f95d";
-    return new window.MeteredPeer.MeteredPeer({ apiKey: apiKey });
+  const apiKey = "pk_live_20ac96349620fbe940cda4dabd3ba1d52352f95d";
+  return new window.MeteredPeer.MeteredPeer({ apiKey: apiKey });
 }
 
-async function initPeerAndJoin(code, isHost) {
-    if(isConnecting) return;
-    isConnecting = true;
-
-    if(peer) { try { peer.close(); } catch(e){} } 
-    if(syncInterval) clearInterval(syncInterval);
-    if(joinPingInterval) clearInterval(joinPingInterval);
-
-    peer = getMeteredPeer();
-    
-    // Обработка входящих данных
-    peer.on('data', ({ senderPeerId, data }) => {
-        if(!data || typeof data !== 'object') return;
-        handleIncomingMessage(data, senderPeerId, isHost);
-    });
-
-    // Когда кто-то подключается (хост отправляет данные)
-    peer.on('peer-joined', ({ peer: remote }) => {
-        if(isHost && hostState) {
-            setTimeout(() => { try { broadcast(); } catch(e){} }, 1000);
-        }
-    });
-
-    await peer.join('santa-room-' + code);
-    isConnecting = false;
-
-    // --- АВТО-ПИНГ ДЛЯ ИГРОКА ---
-    // Если игрок не получает данные, он каждые 2 сек напоминает о себе
-    if (!isHost) {
-        joinPingInterval = setInterval(() => {
-            if(!peer || !peer.connected) return;
-            if(view.status === 'lobby' || !view.myCard) {
-                try { peer.send({ type: 'join', uid: me.uid, name: me.name, wish: me.wish }); } catch(e){}
-            } else {
-                clearInterval(joinPingInterval);
-            }
-        }, 2000);
-    }
-
-    // --- АВТО-РАССЫЛКА ДЛЯ ХОСТА ---
-    // Хост каждые 4 сек рассылает актуальное состояние
-    if (isHost) {
-        syncInterval = setInterval(() => {
-            if(!peer || !peer.connected || !hostState) return;
-            broadcast();
-        }, 4000);
-    }
+function sendTo(targetPeerId, data) {
+  if (!peer || !peerReady || !targetPeerId || targetPeerId === 'self') return;
+  try { peer.send(data, targetPeerId); } catch(e){ console.warn('[sendTo fail]', e); }
+}
+function broadcast(data) {
+  if (!peer || !peerReady) return;
+  try { peer.send(data); } catch(e){ console.warn('[broadcast fail]', e); }
 }
 
-function handleIncomingMessage(msg, senderPeerId, isHost) {
-    if(isHost) {
-        if(msg.type === 'join') {
-            hostState.players[msg.uid] = { 
-                name: msg.name, 
-                wish: msg.wish || '', 
-                revealed: hostState.players[msg.uid] ? hostState.players[msg.uid].revealed : false,
-                peerId: senderPeerId // сохраняем ID для прямых сообщений
-            };
-            saveHostState();
-            broadcast(); syncHostView();
-        } else if(msg.type === 'update_wish') {
-            if(hostState.players[msg.uid]) {
-                hostState.players[msg.uid].wish = msg.wish || '';
-                saveHostState(); broadcast(); syncHostView();
-            }
-        } else if(msg.type === 'revealed') {
-            if(hostState.players[msg.uid]) {
-                hostState.players[msg.uid].revealed = true;
-                saveHostState(); broadcast(); syncHostView();
-            }
-        } else if(msg.type === 'leave') {
-            if(hostState.players[msg.uid]) {
-                delete hostState.players[msg.uid];
-                saveHostState(); broadcast(); syncHostView();
-            }
-        } else if(msg.type === 'request_state') {
-            broadcast();
-        }
+async function initPeer(code, isHost) {
+  if (isConnecting) return;
+  isConnecting = true;
+
+  stopHeartbeat();
+  if (hostCheckTimer) { clearInterval(hostCheckTimer); hostCheckTimer = null; }
+  if (peer) { try { peer.close(); } catch(e){} }
+
+  peerReady = false;
+  hostPeerId = null;
+  hostLastSeen = 0;
+  view.hostOnline = false;
+
+  peer = getMeteredPeer();
+
+  peer.on('open', () => {
+    console.log('[peer] open');
+    peerReady = true;
+    sendAnnounce();
+    if (isHost) broadcastHostState();
+    if (!isHost && hostPeerId && me.wish !== undefined) {
+      sendTo(hostPeerId, { type: 'my_wish', uid: me.uid, wish: me.wish });
+    }
+  });
+
+  peer.on('close', () => { console.log('[peer] close'); peerReady = false; });
+  peer.on('error', (e) => console.warn('[peer] error', e));
+
+  peer.on('data', (ev) => {
+    let data, senderPeerId;
+    if (ev && typeof ev === 'object' && 'data' in ev) {
+      data = ev.data;
+      senderPeerId = ev.senderPeerId || ev.sender || ev.peerId || ev.from || null;
     } else {
-        if(msg.type === 'state') {
-            view.players = msg.players || {};
-            view.exclusions = msg.exclusions || {};
-            view.status = msg.status || 'lobby';
-            view.deadline = msg.deadline || null;
-            view.myCard = msg.myCard || null;
-            view.revealed = (msg.players && msg.players[me.uid] && msg.players[me.uid].revealed) || false;
-            render();
-        } else if(msg.type === 'kicked') {
-            toast('Вас удалили из комнаты');
-            forceLeave();
-        }
+      data = ev;
+      senderPeerId = null;
     }
+    if (!data || typeof data !== 'object') return;
+    handleMessage(data, senderPeerId, isHost);
+  });
+
+  peer.on('peer-joined', () => {
+    if (isHost) setTimeout(() => broadcastHostState(), 400);
+  });
+
+  try {
+    await peer.join('santa-room-' + code);
+    peerReady = true; // страховка
+  } catch(e) {
+    console.error('[join fail]', e);
+    isConnecting = false;
+    throw e;
+  }
+  isConnecting = false;
+
+  startHeartbeat(isHost);
+
+  if (!isHost) {
+    hostCheckTimer = setInterval(checkHostOnline, 3000);
+  }
 }
 
-function broadcast() {
-    if(!peer || !hostState || !peer.connected) return;
-    
-    // Отправляем данные АДРЕСНО каждому игроку, чтобы они не видели чужие карточки
-    Object.entries(hostState.players).forEach(([uid, p]) => {
-        const personalCard = hostState.cards[uid] || null;
-        
-        // Собираем общую информацию (без карточек)
-        const publicState = {
-            type: 'state', 
-            players: hostState.players,
-            exclusions: hostState.exclusions,
-            status: hostState.status,
-            deadline: hostState.deadline,
-            myCard: personalCard
-        };
-        
-        // Если есть peerId, отправляем лично ему. Если нет (хост сам себе), просто пропускаем
-        if (p.peerId) {
-            try { peer.send(publicState, p.peerId); } catch(e){}
+/* ══════════════════ HEARTBEAT / ANNOUNCE ══════════════════ */
+function startHeartbeat(isHost) {
+  stopHeartbeat();
+  // Мгновенный первый announce
+  sendAnnounce();
+  if (isHost) broadcastHostState();
+
+  heartbeatTimer = setInterval(() => {
+    sendAnnounce();
+    if (isHost) broadcastHostState();
+    else if (hostPeerId) sendTo(hostPeerId, { type: 'my_wish', uid: me.uid, wish: me.wish });
+  }, 2500);
+}
+function stopHeartbeat() {
+  if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+}
+
+function sendAnnounce() {
+  if (!peerReady) return;
+
+  if (me.isHost) {
+    if (!hostState.players[me.uid]) hostState.players[me.uid] = { name: me.name, wish: me.wish, revealed: false };
+    syncViewFromHostState();
+  } else {
+    if (!view.players[me.uid]) view.players[me.uid] = {};
+    view.players[me.uid].name = me.name;
+    view.players[me.uid].isHost = false;
+    view.players[me.uid].lastSeen = Date.now();
+  }
+
+  broadcast({
+    type: 'announce',
+    uid: me.uid,
+    name: me.name,
+    revealed: me.isHost ? !!hostState.players[me.uid].revealed : !!view.players[me.uid].revealed,
+    isHost: me.isHost
+  });
+}
+
+function broadcastHostState() {
+  if (!me.isHost || !hostState) return;
+  broadcast({
+    type: 'host_state',
+    status: hostState.status,
+    exclusions: hostState.exclusions,
+    deadline: hostState.deadline,
+    banned: hostState.banned
+  });
+}
+
+function checkHostOnline() {
+  if (me.isHost) return;
+  const was = view.hostOnline;
+  view.hostOnline = hostLastSeen > 0 && (Date.now() - hostLastSeen < 12000);
+  if (was !== view.hostOnline) render();
+}
+
+/* ══════════════════ ОБРАБОТКА СООБЩЕНИЙ ══════════════════ */
+function handleMessage(msg, senderPeerId, amHost) {
+  const uid = msg.uid;
+
+  /* ─────────── ANNOUNCE ─────────── */
+  if (msg.type === 'announce') {
+    if (!uid) return;
+
+    if (amHost) {
+      // Хост: обновляет hostState + view.players, шлёт карточку если назначена
+      if (hostState.banned.includes(uid)) return;
+
+      if (!hostState.players[uid]) {
+        if (hostState.status === 'assigned') {
+          toast('Новый игрок «' + (msg.name || '?') + '» присоединился после жеребьёвки. Нажмите «Сбросить», чтобы включить его.');
         }
+        hostState.players[uid] = { name: msg.name || 'Игрок', wish: '', revealed: !!msg.revealed };
+      } else {
+        hostState.players[uid].name = msg.name || hostState.players[uid].name;
+        hostState.players[uid].revealed = !!msg.revealed || !!hostState.players[uid].revealed;
+      }
+
+      if (!view.players[uid]) view.players[uid] = {};
+      view.players[uid].name = msg.name || 'Игрок';
+      view.players[uid].isHost = false;
+      view.players[uid].peerId = senderPeerId;
+      view.players[uid].lastSeen = Date.now();
+      view.players[uid].revealed = !!msg.revealed;
+
+      saveHostState();
+
+      if (hostState.status === 'assigned' && hostState.cards[uid] && senderPeerId) {
+        const c = hostState.cards[uid];
+        sendTo(senderPeerId, { type: 'your_card', targetUid: c.targetUid, targetName: c.targetName, targetWish: c.targetWish });
+      }
+
+      render();
+      return;
+    }
+
+    // Игрок
+    if (view.banned.includes(uid)) return;
+
+    if (!view.players[uid]) view.players[uid] = {};
+    view.players[uid].name = msg.name || 'Игрок';
+    view.players[uid].isHost = !!msg.isHost;
+    view.players[uid].peerId = senderPeerId;
+    view.players[uid].lastSeen = Date.now();
+    view.players[uid].revealed = !!msg.revealed;
+
+    if (msg.isHost) {
+      hostPeerId = senderPeerId;
+      hostLastSeen = Date.now();
+      view.hostOnline = true;
+      if (me.wish !== undefined) sendTo(hostPeerId, { type: 'my_wish', uid: me.uid, wish: me.wish });
+    }
+
+    saveViewCache();
+    render();
+    return;
+  }
+
+  /* ─────────── MY_WISH (только хост) ─────────── */
+  if (msg.type === 'my_wish' && amHost) {
+    if (!uid || !hostState) return;
+    if (!hostState.players[uid]) {
+      hostState.players[uid] = { name: 'Игрок', wish: msg.wish || '', revealed: false };
+    } else {
+      hostState.players[uid].wish = msg.wish || '';
+    }
+    saveHostState();
+    return;
+  }
+
+  /* ─────────── HOST_STATE (только игрок) ─────────── */
+  if (msg.type === 'host_state' && !amHost) {
+    view.exclusions = msg.exclusions || {};
+    view.banned = msg.banned || [];
+    view.deadline = msg.deadline || null;
+
+    const oldStatus = view.status;
+    view.status = msg.status || 'lobby';
+
+    if (view.banned.includes(me.uid)) {
+      toast('Вас удалили из комнаты');
+      forceLeave();
+      return;
+    }
+
+    // Удаляем забаненных из своего view
+    Object.keys(view.players).forEach(puid => {
+      if (view.banned.includes(puid)) delete view.players[puid];
     });
+
+    if (view.status !== 'assigned' && oldStatus === 'assigned') {
+      view.myCard = null;
+      if (view.players[me.uid]) view.players[me.uid].revealed = false;
+    }
+
+    saveViewCache();
+    render();
+    return;
+  }
+
+  /* ─────────── YOUR_CARD (только игрок) ─────────── */
+  if (msg.type === 'your_card' && !amHost) {
+    view.myCard = {
+      targetUid: msg.targetUid,
+      targetName: msg.targetName,
+      targetWish: msg.targetWish || ''
+    };
+    view.status = 'assigned';
+    saveViewCache();
+    render();
+    return;
+  }
+
+  /* ─────────── REVEALED ─────────── */
+  if (msg.type === 'revealed') {
+    if (!uid) return;
+    if (view.players[uid]) view.players[uid].revealed = true;
+    if (amHost && hostState.players[uid]) {
+      hostState.players[uid].revealed = true;
+      saveHostState();
+    }
+    if (!amHost) saveViewCache();
+    render();
+    return;
+  }
+
+  /* ─────────── LEAVE ─────────── */
+  if (msg.type === 'leave') {
+    if (!uid) return;
+    delete view.players[uid];
+    if (amHost) {
+      delete hostState.players[uid];
+      delete hostState.cards[uid];
+      saveHostState();
+      broadcastHostState();
+    }
+    if (!amHost) saveViewCache();
+    render();
+    return;
+  }
+
+  /* ─────────── KICKED (только игрок) ─────────── */
+  if (msg.type === 'kicked' && !amHost) {
+    toast('Вас удалили из комнаты');
+    forceLeave();
+    return;
+  }
+
+  /* ─────────── ROOM_DELETED ─────────── */
+  if (msg.type === 'room_deleted') {
+    toast('Хост удалил комнату');
+    forceLeave();
+    return;
+  }
 }
 
-/* ══════════════════ СОХРАНЕНИЕ ══════════════════ */
+/* ══════════════════ PERSISTENCE ══════════════════ */
 function saveHostState() {
-    if(hostState) localStorage.setItem('santa_hostState', JSON.stringify(hostState));
+  if (!hostState) return;
+  try { localStorage.setItem('santa_hostState', JSON.stringify(hostState)); } catch(e){}
 }
 function loadHostState() {
-    const saved = localStorage.getItem('santa_hostState');
-    if (saved) { try { hostState = JSON.parse(saved); } catch(e) {} }
+  const raw = localStorage.getItem('santa_hostState');
+  if (!raw) { hostState = null; return; }
+  try {
+    const s = JSON.parse(raw);
+    s.players = s.players || {};
+    s.cards = s.cards || {};
+    s.exclusions = s.exclusions || {};
+    s.banned = s.banned || [];
+    s.status = s.status || 'lobby';
+    s.deadline = s.deadline || null;
+    hostState = s;
+  } catch(e) { hostState = null; }
+}
+function saveViewCache() {
+  if (me.isHost) return;
+  try {
+    localStorage.setItem('santa_view', JSON.stringify({
+      players: view.players,
+      exclusions: view.exclusions,
+      banned: view.banned,
+      status: view.status,
+      deadline: view.deadline,
+      myCard: view.myCard
+    }));
+  } catch(e){}
+}
+function loadViewCache() {
+  const raw = localStorage.getItem('santa_view');
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch(e){ return null; }
+}
+
+function syncViewFromHostState() {
+  const newPlayers = {};
+  Object.entries(hostState.players).forEach(([uid, p]) => {
+    const existing = view.players[uid] || {};
+    newPlayers[uid] = {
+      name: p.name,
+      revealed: !!p.revealed,
+      isHost: uid === me.uid,
+      peerId: existing.peerId || null,
+      lastSeen: existing.lastSeen || Date.now()
+    };
+  });
+  view.players = newPlayers;
+  view.exclusions = { ...hostState.exclusions };
+  view.status = hostState.status;
+  view.deadline = hostState.deadline;
+  view.myCard = hostState.cards[me.uid] || null;
+  view.banned = [...hostState.banned];
 }
 
 /* ══════════════════ ХОСТ ══════════════════ */
-async function createRoom(resumeCode = null){
-    const name = $('inName').value.trim().replace(/\s+/g,' ');
-    const wish = $('inWish').value.trim().slice(0, 100);
-    if(!name){ toast('Введите имя'); $('inName').focus(); return; }
-    
-    me.name = name; me.wish = wish; me.isHost = true;
-    localStorage.setItem('santa_name', name);
-    localStorage.setItem('santa_wish', wish);
+async function createRoom(resumeCode = null) {
+  const name = $('inName').value.trim().replace(/\s+/g,' ');
+  const wish = $('inWish').value.trim().slice(0, 100);
 
-    $('btnCreate').disabled = true;
-    $('btnCreate').textContent = 'Загрузка...';
+  if (!resumeCode && !name) { toast('Введите имя'); $('inName').focus(); return; }
 
-    try {
-        roomCode = resumeCode || genCode();
-        localStorage.setItem('santa_room', roomCode);
-        localStorage.setItem('santa_is_host', 'true');
+  me.name = name || localStorage.getItem('santa_name') || 'Хост';
+  me.wish = wish || localStorage.getItem('santa_wish') || '';
+  me.isHost = true;
 
-        if (resumeCode) loadHostState();
+  localStorage.setItem('santa_name', me.name);
+  localStorage.setItem('santa_wish', me.wish);
 
-        if (!hostState) {
-            hostState = {
-                players: { [me.uid]: { name, wish, revealed:false, peerId: null } },
-                exclusions: {},
-                cards: {},
-                status: 'lobby',
-                deadline: null
-            };
-        } else {
-            // Если хост вернулся, обновляем его данные, но сохраняем peerId (он будет обновлен при ping)
-            hostState.players[me.uid] = { name, wish, revealed: hostState.players[me.uid]?.revealed || false, peerId: null };
-        }
+  $('btnCreate').disabled = true;
+  $('btnCreate').textContent = 'Загрузка...';
 
-        await initPeerAndJoin(roomCode, true);
-        saveHostState();
-        syncHostView();
-
-    } catch(e) {
-        console.error(e);
-        toast('Ошибка соединения');
-    } finally {
-        $('btnCreate').disabled = false;
-        $('btnCreate').textContent = 'Создать комнату';
+  try {
+    if (resumeCode) {
+      roomCode = resumeCode;
+      loadHostState();
+      if (!hostState) {
+        hostState = { players: {}, cards: {}, exclusions: {}, banned: [], status: 'lobby', deadline: null };
+      }
+      if (!hostState.players[me.uid]) {
+        hostState.players[me.uid] = { name: me.name, wish: me.wish, revealed: false };
+      } else {
+        hostState.players[me.uid].name = me.name;
+        hostState.players[me.uid].wish = me.wish;
+      }
+    } else {
+      roomCode = genCode();
+      hostState = {
+        players: { [me.uid]: { name: me.name, wish: me.wish, revealed: false } },
+        cards: {},
+        exclusions: {},
+        banned: [],
+        status: 'lobby',
+        deadline: null
+      };
     }
-}
 
-function syncHostView(){
-    view.players = hostState.players;
-    view.exclusions = hostState.exclusions;
-    view.status = hostState.status;
-    view.deadline = hostState.deadline;
-    view.myCard = hostState.cards[me.uid] || null;
-    view.revealed = hostState.players[me.uid] ? hostState.players[me.uid].revealed : false;
+    localStorage.setItem('santa_room', roomCode);
+    localStorage.setItem('santa_is_host', 'true');
+    saveHostState();
+
+    await initPeer(roomCode, true);
+    syncViewFromHostState();
     render();
+  } catch(e) {
+    console.error(e);
+    toast('Ошибка соединения');
+  } finally {
+    $('btnCreate').disabled = false;
+    $('btnCreate').textContent = 'Создать комнату';
+  }
 }
 
-function hostDraw(){
-    const uids = Object.keys(hostState.players);
-    const n = uids.length;
-    if(n < 2) return toast('Нужно минимум 2 игрока');
+function hostDraw() {
+  if (!me.isHost || !hostState) return;
+  const uids = Object.keys(hostState.players);
+  const n = uids.length;
+  if (n < 2) return toast('Нужно минимум 2 игрока');
 
-    const names = {}; uids.forEach(u => names[u] = hostState.players[u].name);
-    const forbidden = new Set();
-    Object.values(hostState.exclusions).forEach(e => {
-        if(names[e.a] && names[e.b]){
-            forbidden.add(e.a + '>' + e.b);
-            forbidden.add(e.b + '>' + e.a);
-        }
-    });
+  const names = {};
+  uids.forEach(u => names[u] = hostState.players[u].name);
 
-    const idx = [...Array(n).keys()];
-    const order = shuffle([...idx]);
-    const res = new Array(n).fill(-1);
-    const used = new Array(n).fill(false);
-    let ok = false, steps = 0;
+  const forbidden = new Set();
+  Object.values(hostState.exclusions).forEach(e => {
+    if (names[e.a] && names[e.b]) {
+      forbidden.add(e.a + '>' + e.b);
+      forbidden.add(e.b + '>' + e.a);
+    }
+  });
 
-    (function bt(k){
-        if(ok || ++steps > 300000) return;
-        if(k === n){ ok = true; return; }
-        const g = order[k];
-        const cands = shuffle(idx.filter(t => t !== g && !used[t] && !forbidden.has(uids[g] + '>' + uids[t])));
-        for(const t of cands){
-            res[g] = t; used[t] = true;
-            bt(k + 1);
-            if(ok) return;
-            used[t] = false; res[g] = -1;
-        }
-    })(0);
+  const idx = [...Array(n).keys()];
+  const order = shuffle([...idx]);
+  const res = new Array(n).fill(-1);
+  const used = new Array(n).fill(false);
+  let ok = false, steps = 0;
 
-    if(!ok) return toast('Слишком много запретов — невозможно распределить.');
+  (function bt(k) {
+    if (ok || ++steps > 300000) return;
+    if (k === n) { ok = true; return; }
+    const g = order[k];
+    const cands = shuffle(idx.filter(t => t !== g && !used[t] && !forbidden.has(uids[g] + '>' + uids[t])));
+    for (const t of cands) {
+      res[g] = t; used[t] = true;
+      bt(k + 1);
+      if (ok) return;
+      used[t] = false; res[g] = -1;
+    }
+  })(0);
 
-    hostState.cards = {};
-    uids.forEach((u, i) => {
-        const targetUid = uids[res[i]];
-        hostState.cards[u] = { 
-            targetUid: targetUid, 
-            targetName: names[targetUid],
-            targetWish: hostState.players[targetUid].wish || ''
-        };
-        hostState.players[u].revealed = false;
-    });
-    hostState.status = 'assigned';
-    
-    saveHostState(); broadcast(); syncHostView();
+  if (!ok) return toast('Слишком много запретов — невозможно распределить.');
+
+  hostState.cards = {};
+  uids.forEach((u, i) => {
+    const targetUid = uids[res[i]];
+    hostState.cards[u] = {
+      targetUid,
+      targetName: names[targetUid],
+      targetWish: hostState.players[targetUid].wish || ''
+    };
+    hostState.players[u].revealed = false;
+  });
+  hostState.status = 'assigned';
+
+  saveHostState();
+  syncViewFromHostState();
+  broadcastHostState();
+
+  // Разослать карточки каждому известному peerId
+  Object.entries(hostState.players).forEach(([uid, p]) => {
+    const c = hostState.cards[uid];
+    const targetPeerId = view.players[uid]?.peerId;
+    if (c && targetPeerId && targetPeerId !== 'self') {
+      sendTo(targetPeerId, { type: 'your_card', targetUid: c.targetUid, targetName: c.targetName, targetWish: c.targetWish });
+    }
+  });
+
+  render();
 }
 
-function hostReset(){
-    hostState.status = 'lobby';
-    hostState.cards = {};
-    Object.keys(hostState.players).forEach(u => hostState.players[u].revealed = false);
-    saveHostState(); broadcast(); syncHostView();
+function hostReset() {
+  if (!me.isHost || !hostState) return;
+  hostState.status = 'lobby';
+  hostState.cards = {};
+  Object.keys(hostState.players).forEach(u => hostState.players[u].revealed = false);
+  saveHostState();
+  syncViewFromHostState();
+  broadcastHostState();
+  render();
 }
 
-function hostMarkRevealed(){
-    hostState.players[me.uid].revealed = true;
-    saveHostState(); broadcast(); syncHostView();
+function hostKick(uid) {
+  if (!me.isHost || !hostState) return;
+  if (!confirm('Удалить игрока «' + (hostState.players[uid]?.name || '?') + '»? Он больше не сможет вернуться в эту комнату.')) return;
+
+  const targetPeerId = view.players[uid]?.peerId;
+  if (targetPeerId && targetPeerId !== 'self') sendTo(targetPeerId, { type: 'kicked' });
+
+  if (!hostState.banned.includes(uid)) hostState.banned.push(uid);
+  delete hostState.players[uid];
+  delete hostState.cards[uid];
+  delete view.players[uid];
+
+  saveHostState();
+  broadcastHostState();
+  render();
 }
 
-function hostAddExclusion(){
-    const a = $('selA').value, b = $('selB').value;
-    if(!a || !b || a === b) return toast('Выберите двух разных игроков');
-    const dup = Object.values(hostState.exclusions).some(e => (e.a===a && e.b===b) || (e.a===b && e.b===a));
-    if(dup) return toast('Такая пара уже есть');
-    hostState.exclusions[Date.now().toString(36)] = { a, b };
-    saveHostState(); broadcast(); syncHostView();
+function hostAddExclusion() {
+  if (!me.isHost || !hostState) return;
+  const a = $('selA').value, b = $('selB').value;
+  if (!a || !b || a === b) return toast('Выберите двух разных игроков');
+  const dup = Object.values(hostState.exclusions).some(e => (e.a===a && e.b===b) || (e.a===b && e.b===a));
+  if (dup) return toast('Такая пара уже есть');
+  hostState.exclusions[Date.now().toString(36)] = { a, b };
+  saveHostState();
+  syncViewFromHostState();
+  broadcastHostState();
+  render();
 }
-function hostRemoveExclusion(id){ delete hostState.exclusions[id]; saveHostState(); broadcast(); syncHostView(); }
+function hostRemoveExclusion(id) {
+  if (!me.isHost || !hostState) return;
+  delete hostState.exclusions[id];
+  saveHostState();
+  syncViewFromHostState();
+  broadcastHostState();
+  render();
+}
 
-function hostKick(uid){
-    if(peer) { try { peer.send({ type:'kicked' }, hostState.players[uid].peerId); } catch(e){} }
-    delete hostState.players[uid];
-    saveHostState(); broadcast(); syncHostView();
+async function deleteRoom() {
+  if (!me.isHost) return;
+  if (!confirm('Удалить комнату для всех?\nВсе игроки будут отключены, данные стёрты. Действие необратимо.')) return;
+
+  broadcast({ type: 'room_deleted' });
+  await new Promise(r => setTimeout(r, 400));
+  forceLeave();
+}
+
+function hostSuspend() {
+  // «Свернуть»: закрываем соединение, но данные ОСТАЮТСЯ в localStorage
+  stopHeartbeat();
+  if (hostCheckTimer) { clearInterval(hostCheckTimer); hostCheckTimer = null; }
+  if (peer) { try { peer.close(); } catch(e){} }
+  peer = null;
+  peerReady = false;
+  hostPeerId = null;
+  view.hostOnline = false;
+
+  // НЕ удаляем: santa_room, santa_is_host, santa_hostState
+
+  currentScreen = null;
+  show('s-enter');
+  updateEntryUI();
 }
 
 /* ══════════════════ ИГРОК ══════════════════ */
-async function joinRoom(isAuto = false){
-    const name = $('inName').value.trim().replace(/\s+/g,' ');
-    const wish = $('inWish').value.trim().slice(0, 100);
-    const code = $('inCode').value.trim().toUpperCase();
-    
-    if(!name && !isAuto){ toast('Введите имя'); $('inName').focus(); return; }
-    if(code.length !== 5 && !isAuto){ toast('Код — 5 символов'); $('inCode').focus(); return; }
+async function joinRoom(code, opts = {}) {
+  const resume = !!opts.resume;
+  const name = $('inName').value.trim().replace(/\s+/g,' ');
+  const wish = $('inWish').value.trim().slice(0, 100);
 
-    me.name = name || me.name; me.wish = wish || me.wish; 
-    me.isHost = false; roomCode = code || roomCode;
-    
-    localStorage.setItem('santa_name', me.name);
-    localStorage.setItem('santa_wish', me.wish);
-    localStorage.setItem('santa_room', roomCode);
-    localStorage.setItem('santa_is_host', 'false');
+  if (!resume && !name) { toast('Введите имя'); $('inName').focus(); return; }
+  if (!code || code.length !== 5) { toast('Код — 5 символов'); $('inCode').focus(); return; }
 
-    $('btnJoin').disabled = true;
-    $('btnJoin').textContent = '…';
-    
-    try {
-        await initPeerAndJoin(roomCode, false);
-        
-        // Отправляем данные сразу после подключения
-        setTimeout(() => { if (peer) sendMyJoin(); }, 500);
-        render();
-    } catch(e) {
-        console.error(e);
-        if(!isAuto) toast('Комната не найдена или хост оффлайн');
-    } finally {
-        $('btnJoin').disabled = false;
-        $('btnJoin').textContent = 'Войти';
+  me.name = name || localStorage.getItem('santa_name') || 'Игрок';
+  me.wish = (wish !== '' ? wish : localStorage.getItem('santa_wish')) || '';
+  me.isHost = false;
+  roomCode = code.toUpperCase();
+
+  localStorage.setItem('santa_name', me.name);
+  localStorage.setItem('santa_wish', me.wish);
+  localStorage.setItem('santa_room', roomCode);
+  localStorage.setItem('santa_is_host', 'false');
+
+  // Загрузка оффлайн-кеша
+  if (resume) {
+    const cache = loadViewCache();
+    if (cache) {
+      view.players = cache.players || {};
+      view.exclusions = cache.exclusions || {};
+      view.banned = cache.banned || [];
+      view.status = cache.status || 'lobby';
+      view.deadline = cache.deadline || null;
+      view.myCard = cache.myCard || null;
     }
-}
+  }
 
-function sendMyJoin() {
-    if(peer && peer.connected) {
-        try { peer.send({ type: 'join', uid: me.uid, name: me.name, wish: me.wish }); } catch(e){}
-    }
-}
+  // Себя в список
+  if (!view.players[me.uid]) view.players[me.uid] = {};
+  view.players[me.uid].name = me.name;
+  view.players[me.uid].isHost = false;
+  view.players[me.uid].revealed = view.players[me.uid].revealed || false;
+  view.players[me.uid].lastSeen = Date.now();
+  view.players[me.uid].peerId = 'self';
 
-function playerReveal(){
-    view.revealed = true;
-    if(peer) { try { peer.send({ type: 'revealed', uid: me.uid }); } catch(e){} }
+  $('btnJoin').disabled = true;
+  $('btnJoin').textContent = '…';
+
+  try {
+    // Показать кеш сразу
     render();
+    await initPeer(roomCode, false);
+    render();
+  } catch(e) {
+    console.error(e);
+    if (!resume) toast('Комната не найдена или хост оффлайн');
+  } finally {
+    $('btnJoin').disabled = false;
+    $('btnJoin').textContent = 'Войти';
+  }
 }
 
-function playerUpdateWish(newWish){
-    me.wish = newWish;
-    localStorage.setItem('santa_wish', newWish);
-    if(peer) { try { peer.send({ type: 'update_wish', uid: me.uid, wish: newWish }); } catch(e){} }
+function updateMyWish(newWish) {
+  me.wish = newWish;
+  localStorage.setItem('santa_wish', newWish);
+
+  if (me.isHost) {
+    if (!hostState.players[me.uid]) hostState.players[me.uid] = { name: me.name, wish: newWish, revealed: false };
+    hostState.players[me.uid].wish = newWish;
+    saveHostState();
+    syncViewFromHostState();
+  } else {
+    if (hostPeerId) sendTo(hostPeerId, { type: 'my_wish', uid: me.uid, wish: newWish });
+  }
+  render();
 }
 
-function forceLeave(){
-    if(syncInterval) clearInterval(syncInterval);
-    if(joinPingInterval) clearInterval(joinPingInterval);
-    if(peer){ try{ peer.close(); }catch(e){} }
-    me.isHost = false; roomCode = null; peer = null; hostState = null;
-    view = { players:{}, exclusions:{}, status:'lobby', myCard:null, revealed:false, deadline:null };
-    localStorage.removeItem('santa_room');
-    localStorage.removeItem('santa_is_host');
-    localStorage.removeItem('santa_hostState'); 
-    show('s-enter');
+function markRevealed() {
+  if (!view.players[me.uid]) view.players[me.uid] = {};
+  view.players[me.uid].revealed = true;
+
+  if (me.isHost && hostState.players[me.uid]) {
+    hostState.players[me.uid].revealed = true;
+    saveHostState();
+  } else if (!me.isHost) {
+    saveViewCache();
+  }
+
+  broadcast({ type: 'revealed', uid: me.uid });
+  render();
 }
 
-function leave(){
-    if(peer && peer.connected) { try { peer.send({ type: 'leave', uid: me.uid }); } catch(e){} }
-    forceLeave();
+function playerLeave() {
+  broadcast({ type: 'leave', uid: me.uid });
+  setTimeout(() => forceLeave(), 200);
+}
+
+function forceLeave() {
+  stopHeartbeat();
+  if (hostCheckTimer) { clearInterval(hostCheckTimer); hostCheckTimer = null; }
+  if (peer) { try { peer.close(); } catch(e){} }
+  peer = null;
+  peerReady = false;
+  hostPeerId = null;
+  hostLastSeen = 0;
+  me.isHost = false;
+  roomCode = null;
+  hostState = null;
+
+  view = { players: {}, exclusions: {}, banned: [], status: 'lobby', deadline: null, myCard: null, hostOnline: false };
+
+  localStorage.removeItem('santa_room');
+  localStorage.removeItem('santa_is_host');
+  localStorage.removeItem('santa_hostState');
+  localStorage.removeItem('santa_view');
+
+  currentScreen = null;
+  show('s-enter');
+  updateEntryUI();
 }
 
 /* ══════════════════ ДЕДЛАЙН ══════════════════ */
 function isDeadlinePassed(deadlineStr) {
-    if(!deadlineStr) return false;
-    const deadline = new Date(deadlineStr + 'T23:59:59');
-    const now = new Date();
-    return now.getTime() > deadline.getTime();
+  if (!deadlineStr) return false;
+  const deadline = new Date(deadlineStr + 'T23:59:59');
+  return new Date().getTime() > deadline.getTime();
 }
-
 function updateWishEditState() {
-    const deadline = me.isHost ? hostState?.deadline : view.deadline;
-    const passed = isDeadlinePassed(deadline);
-    
-    $('btnSaveWish').disabled = passed;
-    $('inEditWish').disabled = passed;
-    
-    if(passed) {
-        $('wishDeadlineHint').textContent = 'Дедлайн прошёл — редактирование заблокировано.';
-        $('wishDeadlineHint').style.color = '#ff9aa2';
-    } else if(deadline) {
-        $('wishDeadlineHint').textContent = 'Можно менять до ' + deadline;
-        $('wishDeadlineHint').style.color = '#9fe4d8';
-    } else {
-        $('wishDeadlineHint').textContent = 'Дедлайн не установлен.';
-        $('wishDeadlineHint').style.color = 'var(--text-muted)';
-    }
+  const deadline = me.isHost ? hostState?.deadline : view.deadline;
+  const passed = isDeadlinePassed(deadline);
+
+  $('btnSaveWish').disabled = passed;
+  $('inEditWish').disabled = passed;
+
+  if (passed) {
+    $('wishDeadlineHint').textContent = 'Дедлайн прошёл — редактирование заблокировано.';
+    $('wishDeadlineHint').style.color = '#ff9aa2';
+  } else if (deadline) {
+    $('wishDeadlineHint').textContent = 'Можно менять до ' + deadline;
+    $('wishDeadlineHint').style.color = '#9fe4d8';
+  } else {
+    $('wishDeadlineHint').textContent = 'Дедлайн не установлен.';
+    $('wishDeadlineHint').style.color = 'var(--text-muted)';
+  }
 }
 
 /* ══════════════════ РЕНДЕР ══════════════════ */
-function render(){
-    if(!roomCode) return;
-    updateWishEditState();
-    if(view.status === 'assigned'){
-        if(view.myCard && !view.revealed){ show('s-card'); renderCard(); }
-        else { show('s-wait'); renderWait(); }
-    } else { show('s-lobby'); renderLobby(); }
+function render() {
+  if (!roomCode) return;
+
+  if (view.status === 'assigned') {
+    const revealed = !!(view.players[me.uid] && view.players[me.uid].revealed);
+    if (view.myCard && !revealed) { show('s-card'); renderCard(); }
+    else { show('s-wait'); renderWait(); }
+  } else {
+    show('s-lobby'); renderLobby();
+  }
 }
 
-function renderLobby(){
-    const isHost = me.isHost;
-    $('roombar').style.display = isHost ? 'flex' : 'none';
-    if(isHost) $('roomCode').textContent = roomCode;
-    $('hostPanel').style.display  = isHost ? 'block' : 'none';
-    $('guestPanel').style.display = isHost ? 'none'  : 'block';
-    $('wishEditPanel').style.display = 'block';
-    $('btnDraw').style.display    = isHost ? 'flex' : 'none';
+function renderLobby() {
+  const isHost = me.isHost;
+  updateWishEditState();
 
-    const myWish = view.players[me.uid]?.wish || me.wish || '';
-    $('inEditWish').value = myWish;
+  $('roombar').style.display = 'flex';
+  $('roomCode').textContent = roomCode;
 
-    if(isHost && hostState) {
-        $('inDeadline').value = hostState.deadline || '';
+  $('hostPanel').style.display   = isHost ? 'block' : 'none';
+  $('guestPanel').style.display  = isHost ? 'none'  : 'block';
+  $('wishEditPanel').style.display = 'block';
+  $('btnDraw').style.display     = isHost ? 'flex' : 'none';
+  $('btnDeleteRoom').style.display = isHost ? 'block' : 'none';
+
+  $('inEditWish').value = me.wish || '';
+
+  if (isHost && hostState) {
+    $('inDeadline').value = hostState.deadline || '';
+  }
+
+  // Индикатор офлайна хоста — только для игроков
+  if (!isHost) {
+    const offline = !view.hostOnline;
+    $('hostOfflineBanner').style.display = offline ? 'block' : 'none';
+  } else {
+    $('hostOfflineBanner').style.display = 'none';
+  }
+
+  // Список игроков
+  const entries = Object.entries(view.players);
+  $('playerCount').textContent = entries.length;
+
+  const box = $('playersList');
+  box.innerHTML = '';
+  if (!entries.length) box.innerHTML = '<div class="empty">Пока никого нет...</div>';
+
+  entries.forEach(([uid, p], i) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+
+    let tags = '';
+    if (p.isHost) tags += '<span class="tag">хост</span>';
+    if (uid === me.uid) tags += '<span class="tag me">вы</span>';
+
+    let dot = '';
+    if (uid !== me.uid && !p.isHost) {
+      const online = p.lastSeen && (Date.now() - p.lastSeen < 15000);
+      dot = `<span class="dot ${online ? 'dot-on' : 'dot-off'}" title="${online ? 'в сети' : 'не в сети'}"></span>`;
     }
 
-    const entries = Object.entries(view.players);
-    $('playerCount').textContent = entries.length;
+    // Пожелание показываем ТОЛЬКО своё
+    let wishHtml = '';
+    if (uid === me.uid && me.wish) {
+      wishHtml = `<div class="pwish">🎁 ${esc(me.wish)}</div>`;
+    }
 
-    const box = $('playersList'); box.innerHTML = '';
-    if(!entries.length) box.innerHTML = '<div class="empty">Пока никого нет...</div>';
-    entries.forEach(([uid, p], i) => {
-        const row = document.createElement('div');
-        row.className = 'row';
-        let tags = '';
-        if(isHost && uid === me.uid) tags += '<span class="tag">хост</span>';
-        if(uid === me.uid) tags += '<span class="tag me">вы</span>';
-        
-        const wishHtml = p.wish ? `<div class="pwish">🎁 ${esc(p.wish)}</div>` : '';
-        
-        row.innerHTML = `
-            <span class="idx">${i+1}</span>
-            <div class="p-info">
-                <span class="pname">${esc(p.name)} ${tags}</span>
-                ${wishHtml}
-            </div>
-        `;
-        
-        if(isHost && uid !== me.uid){
-            const b = document.createElement('button');
-            b.className = 'del'; b.textContent = '✕';
-            b.onclick = () => hostKick(uid);
-            row.appendChild(b);
-        }
-        box.appendChild(row);
-    });
+    row.innerHTML = `
+      <span class="idx">${i+1}</span>
+      <div class="p-info">
+        <span class="pname">${esc(p.name)} ${tags}${dot}</span>
+        ${wishHtml}
+      </div>
+    `;
 
+    if (isHost && uid !== me.uid) {
+      const b = document.createElement('button');
+      b.className = 'del';
+      b.textContent = '✕';
+      b.onclick = () => hostKick(uid);
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  });
+
+  // Запреты (только хост)
+  if (isHost && hostState) {
     const selA = $('selA'), selB = $('selB');
     const va = selA.value, vb = selB.value;
     [selA, selB].forEach(sel => {
-        sel.innerHTML = '';
-        entries.forEach(([uid, p]) => {
-            const o = document.createElement('option'); o.value = uid; o.textContent = p.name; sel.appendChild(o);
-        });
+      sel.innerHTML = '';
+      entries.forEach(([uid, p]) => {
+        const o = document.createElement('option'); o.value = uid; o.textContent = p.name; sel.appendChild(o);
+      });
     });
-    if(va && view.players[va]) selA.value = va;
-    if(vb && view.players[vb]) selB.value = vb;
-    else if(entries.length > 1) selB.value = entries[1][0];
+    if (va && view.players[va]) selA.value = va;
+    if (vb && view.players[vb]) selB.value = vb;
+    else if (entries.length > 1) selB.value = entries[1][0];
 
-    const exBox = $('exList'); exBox.innerHTML = '';
+    const exBox = $('exList');
+    exBox.innerHTML = '';
     const exs = Object.entries(view.exclusions);
-    if(!exs.length) exBox.innerHTML = '<div class="empty" style="padding:4px; font-size:12px;">Запретов нет</div>';
+    if (!exs.length) exBox.innerHTML = '<div class="empty" style="padding:4px; font-size:12px;">Запретов нет</div>';
     exs.forEach(([id, ex]) => {
-        const a = view.players[ex.a], b = view.players[ex.b];
-        if(!a || !b) return;
-        const row = document.createElement('div');
-        row.className = 'row';
-        row.style.padding = '8px 12px';
-        row.innerHTML = `<span class="pname" style="font-size:14px;">${esc(a.name)} <span class="arrow" style="color:var(--text-muted)">⇄</span> ${esc(b.name)}</span>`;
-        if(isHost){
-            const btn = document.createElement('button');
-            btn.className = 'del'; btn.textContent = '✕';
-            btn.onclick = () => hostRemoveExclusion(id);
-            row.appendChild(btn);
-        }
-        exBox.appendChild(row);
+      const a = view.players[ex.a], b = view.players[ex.b];
+      if (!a || !b) return;
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.style.padding = '8px 12px';
+      row.innerHTML = `<span class="pname" style="font-size:14px;">${esc(a.name)} <span style="color:var(--text-muted)">⇄</span> ${esc(b.name)}</span>`;
+      const btn = document.createElement('button');
+      btn.className = 'del'; btn.textContent = '✕';
+      btn.onclick = () => hostRemoveExclusion(id);
+      row.appendChild(btn);
+      exBox.appendChild(row);
     });
 
-    if(isHost){
-        $('btnDraw').disabled = entries.length < 2;
-        $('btnDraw').textContent = entries.length < 2
-            ? 'Ждём игроков...'
-            : 'Провести жеребьёвку (' + entries.length + ')';
-    }
+    $('btnDraw').disabled = entries.length < 2;
+    $('btnDraw').textContent = entries.length < 2
+      ? 'Ждём игроков...'
+      : 'Провести жеребьёвку (' + entries.length + ')';
+  }
 }
 
-let lastCardKey = null;
-function renderCard(){
-    $('meName').textContent = (view.players[me.uid] && view.players[me.uid].name) || me.name || '';
-    const key = view.myCard ? view.myCard.targetUid : '';
-    if(lastCardKey !== key){
-        lastCardKey = key;
-        $('targetName').textContent = view.myCard ? view.myCard.targetName : '—';
-        
-        if (view.myCard && view.myCard.targetWish) {
-            $('targetWish').textContent = 'Пожелание: ' + view.myCard.targetWish;
-            $('targetWish').style.display = 'block';
-        } else {
-            $('targetWish').style.display = 'none';
-        }
-        
-        $('card').classList.remove('flipped');
-        $('btnGot').disabled = true;
+function renderCard() {
+  $('meName').textContent = (view.players[me.uid] && view.players[me.uid].name) || me.name || '';
+  const key = view.myCard ? view.myCard.targetUid : '';
+  if (lastCardKey !== key) {
+    lastCardKey = key;
+    $('targetName').textContent = view.myCard ? view.myCard.targetName : '—';
+    if (view.myCard && view.myCard.targetWish) {
+      $('targetWish').textContent = 'Пожелание: ' + view.myCard.targetWish;
+      $('targetWish').style.display = 'block';
+    } else {
+      $('targetWish').style.display = 'none';
     }
+    $('card').classList.remove('flipped');
+    $('btnGot').disabled = true;
+  }
 }
 
-function renderWait(){
-    const entries = Object.values(view.players);
-    const total = entries.length;
-    const done  = entries.filter(p => p.revealed).length;
-    const pct   = total ? Math.round(done / total * 100) : 0;
+function renderWait() {
+  const entries = Object.values(view.players);
+  const total = entries.length;
+  const done = entries.filter(p => p.revealed).length;
+  const pct = total ? Math.round(done / total * 100) : 0;
 
-    $('barFill').style.width = pct + '%';
-    $('waitProgress').textContent = 'Открыли карточку: ' + done + ' из ' + total;
-    $('waitEmoji').textContent  = done === total ? '🎉' : '⏳';
-    $('waitTitle').textContent  = done === total ? 'Все готовы!' : 'Ждём остальных';
-    $('waitSub').innerHTML = done === total
-        ? 'Каждый узнал, кому дарит подарок.<br>Теперь — за покупками!'
-        : 'Остальные открывают свои карточки.';
-    $('btnReset').style.display = me.isHost ? 'block' : 'none';
+  $('barFill').style.width = pct + '%';
+  $('waitProgress').textContent = 'Открыли карточку: ' + done + ' из ' + total;
+  $('waitEmoji').textContent = (done === total && total > 0) ? '🎉' : '⏳';
+  $('waitTitle').textContent = (done === total && total > 0) ? 'Все готовы!' : 'Ждём остальных';
+
+  if (!view.myCard) {
+    $('waitSub').innerHTML = 'Вам ещё не назначена карточка.<br>Возможно, вы присоединились после жеребьёвки.<br>Свяжитесь с хостом.';
+  } else if (done === total && total > 0) {
+    $('waitSub').innerHTML = 'Каждый узнал, кому дарит подарок.<br>Теперь — за покупками!';
+  } else {
+    $('waitSub').textContent = 'Остальные открывают свои карточки.';
+  }
+
+  $('btnReset').style.display = me.isHost ? 'block' : 'none';
+  $('btnDeleteRoom2').style.display = me.isHost ? 'block' : 'none';
+}
+
+/* ══════════════════ UI: ENTRY ══════════════════ */
+function updateEntryUI() {
+  const savedRoom = localStorage.getItem('santa_room');
+  const savedHost = localStorage.getItem('santa_is_host') === 'true';
+
+  if (savedRoom) {
+    $('btnReturn').style.display = 'flex';
+    $('btnReturn').innerHTML = '↩️ Вернуться в комнату <b>' + esc(savedRoom) + '</b>' + (savedHost ? ' (хост)' : '');
+    $('btnReturn').dataset.room = savedRoom;
+    $('btnReturn').dataset.host = savedHost ? '1' : '0';
+  } else {
+    $('btnReturn').style.display = 'none';
+  }
 }
 
 /* ══════════════════ СОБЫТИЯ ══════════════════ */
-$('btnCreate').onclick = () => createRoom();
-$('btnJoin').onclick   = () => joinRoom();
-$('inCode').addEventListener('input',  e => { e.target.value = e.target.value.toUpperCase(); });
-$('inCode').addEventListener('keydown', e => { if(e.key === 'Enter') $('btnJoin').click(); });
+$('btnCreate').onclick = () => {
+  // Если есть сохранённая комната, но пользователь хочет новую — создаём новую
+  createRoom();
+};
+$('btnJoin').onclick = () => {
+  const code = $('inCode').value.trim().toUpperCase();
+  if (code.length !== 5) { toast('Код — 5 символов'); return; }
+  joinRoom(code);
+};
+$('inCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
+$('inCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnJoin').click(); });
+
+$('btnReturn').onclick = () => {
+  const room = $('btnReturn').dataset.room;
+  const isHost = $('btnReturn').dataset.host === '1';
+  me.name = localStorage.getItem('santa_name') || 'Игрок';
+  me.wish = localStorage.getItem('santa_wish') || '';
+  $('inName').value = me.name;
+  $('inWish').value = me.wish;
+  if (isHost) createRoom(room);
+  else joinRoom(room, { resume: true });
+};
 
 $('btnAddEx').onclick = hostAddExclusion;
-$('btnDraw').onclick  = hostDraw;
+$('btnDraw').onclick = hostDraw;
 
 $('btnSync').onclick = () => {
-    if(!peer) return;
-    if(me.isHost) { broadcast(); toast('Список обновлен'); }
-    else { sendMyJoin(); toast('Запрос отправлен'); }
+  if (me.isHost) {
+    broadcastHostState();
+    toast('Данные обновлены');
+  } else {
+    sendAnnounce();
+    if (hostPeerId) sendTo(hostPeerId, { type: 'my_wish', uid: me.uid, wish: me.wish });
+    toast('Запрос отправлен');
+  }
 };
 
 $('btnSaveWish').onclick = () => {
-    const newWish = $('inEditWish').value.trim().slice(0, 100);
-    if(me.isHost) {
-        hostState.players[me.uid].wish = newWish;
-        saveHostState(); broadcast(); syncHostView();
-    } else {
-        playerUpdateWish(newWish);
-    }
-    toast('Пожелание сохранено');
+  const newWish = $('inEditWish').value.trim().slice(0, 100);
+  updateMyWish(newWish);
+  toast('Пожелание сохранено');
 };
 
 $('btnSaveDeadline').onclick = () => {
-    if(!me.isHost) return;
-    hostState.deadline = $('inDeadline').value || null;
-    saveHostState(); broadcast(); syncHostView();
-    toast('Дедлайн сохранён');
+  if (!me.isHost || !hostState) return;
+  hostState.deadline = $('inDeadline').value || null;
+  saveHostState();
+  syncViewFromHostState();
+  broadcastHostState();
+  render();
+  toast('Дедлайн сохранён');
 };
 
 $('btnCopy').onclick = async () => {
-    const link = location.origin + location.pathname + '?room=' + roomCode;
-    try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); }
-    catch(e){ prompt('Скопируйте ссылку:', link); }
+  const link = location.origin + location.pathname + '?room=' + roomCode;
+  try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); }
+  catch(e) { prompt('Скопируйте ссылку:', link); }
 };
 
 $('card').addEventListener('click', () => {
-    const card = $('card');
-    if(card.classList.contains('flipped')) return;
-    card.classList.add('flipped');
-    if(navigator.vibrate) navigator.vibrate(35);
-    $('btnGot').disabled = false;
+  const card = $('card');
+  if (card.classList.contains('flipped')) return;
+  card.classList.add('flipped');
+  if (navigator.vibrate) navigator.vibrate(35);
+  $('btnGot').disabled = false;
 });
 
-$('btnGot').onclick = () => {
-    if(me.isHost) hostMarkRevealed();
-    else playerReveal();
-};
-
+$('btnGot').onclick = () => markRevealed();
 $('btnReset').onclick = () => {
-    if(confirm('Сбросить результаты и вернуться в лобби?')) hostReset();
+  if (confirm('Сбросить результаты и вернуться в лобби?')) hostReset();
 };
 
-$('btnLeave').onclick  = leave;
-$('btnLeave2').onclick = leave;
+$('btnLeave').onclick = () => {
+  if (me.isHost) {
+    if (confirm('Свернуть комнату?\nДанные сохранятся — вы сможете вернуться по ссылке или кнопке «Вернуться».')) {
+      hostSuspend();
+    }
+  } else {
+    playerLeave();
+  }
+};
+$('btnLeave2').onclick = $('btnLeave').onclick;
 
-/* ══════════════════ АВТО-ВОЗВРАТ И ИНИЦИАЛИЗАЦИЯ ══════════════════ */
+$('btnDeleteRoom').onclick = deleteRoom;
+$('btnDeleteRoom2').onclick = deleteRoom;
+
+/* ══════════════════ СТАРТ ══════════════════ */
 const savedName = localStorage.getItem('santa_name');
 const savedWish = localStorage.getItem('santa_wish');
 const savedRoom = localStorage.getItem('santa_room');
 const savedIsHost = localStorage.getItem('santa_is_host') === 'true';
 
-if(savedName) $('inName').value = savedName;
-if(savedWish) $('inWish').value = savedWish;
+if (savedName) $('inName').value = savedName;
+if (savedWish) $('inWish').value = savedWish;
 
 const urlCode = new URLSearchParams(location.search).get('room');
-if(urlCode) $('inCode').value = urlCode.toUpperCase();
-else if(savedRoom) $('inCode').value = savedRoom;
+if (urlCode) $('inCode').value = urlCode.toUpperCase();
+else if (savedRoom) $('inCode').value = savedRoom;
 
-// АВТОВОЗВРАТ ПРИ ЗАГРУЗКЕ
+updateEntryUI();
+
+// Авто-возврат при загрузке
 if (savedRoom) {
-    $('btnCreate').style.display = 'none';
-    $('btnJoin').style.display = 'none';
-    
-    if (savedIsHost) {
-        createRoom(savedRoom);
-    } else {
-        me.name = savedName;
-        me.wish = savedWish;
-        roomCode = savedRoom;
-        $('inCode').value = savedRoom;
-        joinRoom(true); // Тихий вход
-    }
+  if (savedIsHost) {
+    me.name = savedName || 'Хост';
+    me.wish = savedWish || '';
+    createRoom(savedRoom);
+  } else {
+    me.name = savedName || 'Игрок';
+    me.wish = savedWish || '';
+    joinRoom(savedRoom, { resume: true });
+  }
 }
 
-// АВТОВОЗВРАТ ПРИ РАЗВОРАЧИВАНИИ ВКЛАДКИ
+// Авто-возврат при разворачивании вкладки
 document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && roomCode) {
-        if (!peer || !peer.connected) {
-            if (me.isHost) createRoom(roomCode);
-            else joinRoom(true);
-        }
-    }
+  if (document.visibilityState === 'visible' && roomCode && !peerReady) {
+    if (me.isHost) createRoom(roomCode);
+    else joinRoom(roomCode, { resume: true });
+  }
 });
 
 })();
