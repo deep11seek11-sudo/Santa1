@@ -257,7 +257,34 @@ async function createRoom(){
 
 function tryHostPeer(code){
   return new Promise((resolve, reject) => {
-    const p = new Peer('santa-' + code, { debug: 0 });
+    const p = new Peer('santa-' + code, {
+  debug: 0,
+  config: {
+    iceServers: [
+      { urls: "stun:stun.relay.metered.ca:80" },
+      {
+        urls: "turn:global.relay.metered.ca:80",
+        username: "e2dd02c3eafe0de87d10c880",
+        credential: "BGWfeOYW58oOMtQb"
+      },
+      {
+        urls: "turn:global.relay.metered.ca:80?transport=tcp",
+        username: "e2dd02c3eafe0de87d10c880",
+        credential: "BGWfeOYW58oOMtQb"
+      },
+      {
+        urls: "turn:global.relay.metered.ca:443",
+        username: "e2dd02c3eafe0de87d10c880",
+        credential: "BGWfeOYW58oOMtQb"
+      },
+      {
+        urls: "turns:global.relay.metered.ca:443?transport=tcp",
+        username: "e2dd02c3eafe0de87d10c880",
+        credential: "BGWfeOYW58oOMtQb"
+      }
+    ]
+  }
+});
     const t = setTimeout(() => { try{ p.destroy(); }catch(e){} reject('timeout'); }, 15000);
     p.on('open', () => { clearTimeout(t); resolve(p); });
     p.on('error', err => { clearTimeout(t); try{ p.destroy(); }catch(e){} reject(err); });
@@ -422,7 +449,34 @@ function connectToHost(){
     peer = new Peer({ debug: 0 });
     const t = setTimeout(() => { try{ peer.destroy(); }catch(e){} reject('timeout'); }, 15000);
 
-    peer.on('open', () => {
+    peer = new Peer({
+  debug: 0,
+  config: {
+    iceServers: [
+      { urls: "stun:stun.relay.metered.ca:80" },
+      {
+        urls: "turn:global.relay.metered.ca:80",
+        username: "e2dd02c3eafe0de87d10c880",
+        credential: "BGWfeOYW58oOMtQb"
+      },
+      {
+        urls: "turn:global.relay.metered.ca:80?transport=tcp",
+        username: "e2dd02c3eafe0de87d10c880",
+        credential: "BGWfeOYW58oOMtQb"
+      },
+      {
+        urls: "turn:global.relay.metered.ca:443",
+        username: "e2dd02c3eafe0de87d10c880",
+        credential: "BGWfeOYW58oOMtQb"
+      },
+      {
+        urls: "turns:global.relay.metered.ca:443?transport=tcp",
+        username: "e2dd02c3eafe0de87d10c880",
+        credential: "BGWfeOYW58oOMtQb"
+      }
+    ]
+  }
+});
       const conn = peer.connect('santa-' + roomCode, { reliable: true });
       conn.on('open', () => {
         clearTimeout(t);
