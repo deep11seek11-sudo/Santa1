@@ -259,6 +259,9 @@ function tryHostPeer(code){
   return new Promise((resolve, reject) => {
     const p = new Peer('santa-' + code, {
       debug: 0,
+      host: 'peer.metered.live',
+      port: 443,
+      secure: true,
       config: {
         iceServers: [
           { urls: "stun:stun.relay.metered.ca:80" },
@@ -449,6 +452,9 @@ function connectToHost(){
     
     peer = new Peer({
       debug: 0,
+      host: 'peer.metered.live',
+      port: 443,
+      secure: true,
       config: {
         iceServers: [
           { urls: "stun:stun.relay.metered.ca:80" },
