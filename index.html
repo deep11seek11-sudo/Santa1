@@ -635,7 +635,7 @@ function syncViewFromHostState() {
 /* ══════════════════ ХОСТ ══════════════════ */
 async function createRoom(resumeCode = null) {
   const name = $('inName').value.trim();
-  const wish = $('inWish').value.trim().slice(0, 100);
+  const wish = $('inWish').value.trim().slice(0, 200);
   if (!resumeCode && !name) { toast('Введите имя'); return; }
   me.name = name || localStorage.getItem('santa_name') || 'Хост';
   me.wish = wish || localStorage.getItem('santa_wish') || '';
@@ -764,7 +764,7 @@ function hostSuspend() {
 async function joinRoom(code, opts = {}) {
   const resume = !!opts.resume;
   const name = $('inName').value.trim();
-  const wish = $('inWish').value.trim().slice(0, 100);
+  const wish = $('inWish').value.trim().slice(0, 200);
   if (!resume && !name) { toast('Введите имя'); return; }
 
   me.name = name || localStorage.getItem('santa_name') || 'Игрок';
@@ -1004,7 +1004,7 @@ $('btnSync').onclick = () => {
   if (me.isHost) { broadcastHostState(); toast('Данные обновлены'); }
   else { sendMyJoin(); toast('Запрос отправлен'); }
 };
-$('btnSaveWish').onclick = () => { updateMyWish($('inEditWish').value.trim().slice(0, 100)); toast('Сохранено'); };
+$('btnSaveWish').onclick = () => { updateMyWish($('inEditWish').value.trim().slice(0, 200)); toast('Сохранено'); };
 $('btnSaveDeadline').onclick = () => {
   if (!me.isHost || !hostState) return;
   hostState.deadline = $('inDeadline').value || null;
