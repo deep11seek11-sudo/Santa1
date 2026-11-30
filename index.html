@@ -6,21 +6,27 @@
 <title>Тайный друг</title>
 <style>
 :root {
-  --bg-dark: #0a0c10;
+  --bg-dark: #0a1410;
   --bg-panel: rgba(255, 255, 255, 0.04);
   --bg-panel-hover: rgba(255, 255, 255, 0.08);
-  --text-main: #f0f4f8;
-  --text-muted: #8b98b0;
-  --accent-red: #e63946;
+  --text-main: #fdfbf7;
+  --text-muted: #8c9c93;
+  --accent-red: #d93a3a;
   --accent-green: #2a9d8f;
-  --border-color: rgba(255, 255, 255, 0.1);
-  --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --accent-gold: #e8b95c;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-  background: radial-gradient(circle at 50% -20%, #1e2844 0%, var(--bg-dark) 60%);
+  /* Ламповый рождественский фон с лёгким свечением */
+  background-color: var(--bg-dark);
+  background-image: 
+    radial-gradient(circle at 15% 50%, rgba(232, 185, 92, 0.05), transparent 25%),
+    radial-gradient(circle at 85% 30%, rgba(217, 58, 58, 0.05), transparent 25%),
+    radial-gradient(circle at 50% -20%, #153526 0%, var(--bg-dark) 70%);
   color: var(--text-main);
   display:flex;justify-content:center;
   padding:16px; padding-bottom:calc(16px + env(safe-area-inset-bottom));
@@ -32,35 +38,74 @@ body{
 .screen.active{display:flex}
 @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
 
-.hero{text-align:center;padding:10px 0 20px}
-.hero-emoji{font-size:64px;line-height:1;filter:drop-shadow(0 12px 24px rgba(230,57,70,.4)); margin-bottom: 10px;}
-h1{font-size:28px;margin:10px 0 8px;letter-spacing:-.03em; font-weight: 800; background: linear-gradient(135deg, #fff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+.hero{text-align:center;padding:10px 0 20px; position: relative;}
+.hero-emoji{font-size:64px;line-height:1;filter:drop-shadow(0 12px 24px rgba(232,185,92,.3)); margin-bottom: 10px;}
+h1{font-size:28px;margin:10px 0 8px;letter-spacing:-.03em; font-weight: 800; background: linear-gradient(135deg, #fff, var(--accent-gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
 .sub{margin:0;color:var(--text-muted);font-size:15px;line-height:1.5; font-weight: 400;}
 h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:24px 0 12px;font-weight:700;display:flex;align-items:center;gap:8px}
 
+/* Поля ввода */
 .lbl{display:block;font-size:13px;color:var(--text-muted);margin:16px 0 8px;font-weight:600}
 input[type=text],input[type=date],select{
   width:100%; padding:16px; border-radius:16px; border:1px solid var(--border-color);
-  background:var(--bg-panel); color:var(--text-main); font-size:16px; font-family:inherit;
-  outline:none; transition:all .2s ease; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  background:rgba(0,0,0,0.2); color:var(--text-main); font-size:16px; font-family:inherit;
+  outline:none; transition:all .2s ease; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
 }
 input[type=text]::placeholder{color:#5d6684}
-input[type=text]:focus,select:focus{border-color:var(--accent-red); background:rgba(255,255,255,0.08); box-shadow: 0 0 0 4px rgba(230,57,70,0.15)}
-select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,#8b93ad 50%),linear-gradient(135deg,#8b93ad 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+input[type=text]:focus,select:focus{border-color:var(--accent-gold); background:rgba(0,0,0,0.4); box-shadow: 0 0 0 4px rgba(232, 185, 92, 0.15)}
+select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,#8c9c93 50%),linear-gradient(135deg,#8c9c93 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
 option{background:#1a1f36;color:#eef1f8}
 
+/* Кнопки */
 .btn{border:none;border-radius:16px;padding:18px;font-size:16px;font-weight:700;font-family:inherit;
 cursor:pointer;width:100%;transition:all .15s ease; display:flex; justify-content: center; align-items: center; gap: 8px;}
 .btn:active{transform:scale(.97)}
-.btn-primary{background:linear-gradient(160deg,#ff4d5a,#bf1220);color:#fff;box-shadow:0 8px 24px rgba(230,57,70,.35)}
-.btn-primary:hover{box-shadow:0 12px 28px rgba(230,57,70,.5)}
-.btn-success{background:linear-gradient(160deg,#2ec4b6,#146b62);color:#fff;box-shadow:0 8px 24px rgba(42,157,143,.35)}
+.btn-primary{background:linear-gradient(160deg,var(--accent-gold),#b88d32);color:#1a1408;box-shadow:0 8px 24px rgba(232, 185, 92, 0.3)}
+.btn-primary:hover{box-shadow:0 12px 28px rgba(232, 185, 92, 0.5)}
+.btn-outline-red{background:transparent;color:var(--accent-red);border:1px solid var(--accent-red);box-shadow:0 4px 12px rgba(217, 58, 58, 0.1)}
+.btn-outline-red:hover{background:rgba(217, 58, 58, 0.1)}
 .btn-ghost{background:var(--bg-panel);color:var(--text-main);border:1px solid var(--border-color)}
 .btn-ghost:hover{background:var(--bg-panel-hover)}
 .btn-danger{background:linear-gradient(160deg,#ff4d5a,#bf1220);color:#fff;box-shadow:0 8px 24px rgba(230,57,70,.35)}
 .btn.small{padding:12px;font-size:14px; border-radius: 12px;}
 .btn:disabled{opacity:.4;pointer-events:none; filter: grayscale(1)}
 
+/* Блок входа по коду */
+.join-box {
+  background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 100%);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  border-top: 3px solid var(--accent-gold);
+}
+.join-box .input-row { display: flex; gap: 8px; }
+.join-box input {
+  flex: 1;
+  font-size: 24px;
+  letter-spacing: 0.2em;
+  text-align: center;
+  font-weight: 800;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  color: var(--text-main);
+  outline: none;
+  transition: all 0.2s;
+}
+.join-box input:focus {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 4px rgba(232, 185, 92, 0.15);
+}
+.join-box .btn-primary {
+  width: auto;
+  padding: 0 24px;
+  border-radius: 16px;
+  font-size: 16px;
+}
+
+/* Карточки игроков */
 .row{display:flex;align-items:flex-start;gap:12px;background:var(--bg-panel);border:1px solid var(--border-color);
 border-radius:16px;padding:14px;margin-bottom:10px; animation:fadeUp .3s ease; transition: all .2s;}
 .idx{width:28px;height:28px;flex:none;border-radius:50%;background:rgba(255,255,255,.08);color:#9aa6c4;
@@ -70,78 +115,109 @@ display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:2px}
 .pwish{font-size:13px;color:#9fe4d8;background: rgba(42,157,143,0.1); padding: 6px 10px; border-radius: 8px; line-height:1.4}
 .tag{font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:20px;
 background:rgba(230,57,70,.2);color:#ff9aa2;font-weight:800;margin-left:8px}
-.tag.me{background:rgba(42,157,143,.2);color:#7fe0d1}
+.tag.me{background:rgba(232, 185, 92, 0.2);color:var(--accent-gold)}
 .del{background:transparent;border:none;color:#8b93ad;font-size:18px;cursor:pointer;padding:6px;border-radius:10px;flex:none; transition: all .2s;}
 .del:hover{background:rgba(230,57,70,0.2); color: #ff4d5a}
 .empty{color:var(--text-muted);font-size:14px;padding:12px;font-style:italic; text-align: center;}
 
-.roombar{display:flex;align-items:center;justify-content:space-between;gap:12px; background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
-border:1px solid var(--border-color);border-radius:20px;padding:16px 20px;margin-top:6px; box-shadow: var(--shadow);}
+/* Комната */
+.roombar{display:flex;align-items:center;justify-content:space-between;gap:12px; background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01));
+border:1px solid var(--border-color);border-radius:20px;padding:16px 20px;margin-top:6px; box-shadow: var(--shadow); border-top: 2px solid var(--accent-gold);}
 .code-big{font-size:32px;font-weight:800;letter-spacing:.15em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-background:linear-gradient(160deg,#fff,#ffc9c9);-webkit-background-clip:text;background-clip:text;color:transparent; line-height: 1.2;}
+background:linear-gradient(160deg,#fff,var(--accent-gold));-webkit-background-clip:text;background-clip:text;color:transparent; line-height: 1.2;}
 .guest-note{background:rgba(42,157,143,.08);border:1px solid rgba(42,157,143,.2);color:#9fe4d8;
 border-radius:16px;padding:16px;font-size:14px;text-align:center;margin-top:20px}
 .or{text-align:center;color:#5d6684;font-size:13px;margin:16px 0; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;}
-.input-row{display:flex;gap:10px}
-.input-row input{flex:1;min-width:0}
 
+/* Карточка подарка */
 .card{position:relative;width:100%;height:min(56vh,420px);perspective:1400px;cursor:pointer;user-select:none; margin-top: 10px;}
 .card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d; transition:transform .8s cubic-bezier(.2,.85,.25,1)}
 .card.flipped .card-inner{transform:rotateY(180deg)}
 .card-face{position:absolute;inset:0;border-radius:32px;display:flex;flex-direction:column;
 align-items:center;justify-content:center;padding:30px;text-align:center;
 backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden; box-shadow: var(--shadow);}
-.card-front{background:linear-gradient(160deg,#e63946,#900c16 85%); border: 1px solid rgba(255,255,255,0.2);}
+.card-front{background:linear-gradient(160deg,var(--accent-red),#800c12 85%); border: 1px solid rgba(255,255,255,0.2);}
 .card-front::after{content:"";position:absolute;inset:0;pointer-events:none;
 background:radial-gradient(400px 200px at 50% 0%,rgba(255,255,255,.15),transparent 70%)}
-.card-back{background:linear-gradient(160deg,#2a9d8f,#0e4b44 85%);transform:rotateY(180deg); border: 1px solid rgba(255,255,255,0.2);}
+.card-back{background:linear-gradient(160deg,#1f6a51,#0a2e22 85%);transform:rotateY(180deg); border: 1px solid rgba(255,255,255,0.2);}
 .card-title{font-size:22px;font-weight:800;margin-bottom:8px; letter-spacing: -0.5px;}
 .card-sub{font-size:15px;opacity:.85;line-height:1.4; font-weight: 500;}
-.card-target{font-size:clamp(28px,9vw,42px);font-weight:900;letter-spacing:-.03em;margin:14px 0; line-height:1.1;word-break:break-word;text-shadow:0 6px 20px rgba(0,0,0,.3)}
+.card-target{font-size:clamp(28px,9vw,42px);font-weight:900;letter-spacing:-.03em;margin:14px 0; line-height:1.1;word-break:break-word;text-shadow:0 6px 20px rgba(0,0,0,.3); color: var(--accent-gold);}
 .card-wish{font-size:14px;background:rgba(0,0,0,.2);padding:12px 16px;border-radius:14px;margin-bottom:18px; font-weight: 500; backdrop-filter: blur(4px);}
 
+/* Прогресс */
 .bar{height:10px;border-radius:20px;background:rgba(255,255,255,.08);overflow:hidden;margin:12px 0;}
-.bar-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#2ec4b6,#7fe0d1);transition:width .5s ease}
+.bar-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#b88d32,var(--accent-gold));transition:width .5s ease}
 .pass-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px; padding: 20px;}
 .big-emoji{font-size:64px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 12px 24px rgba(0,0,0,.4)); animation: float 3s ease-in-out infinite;}
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
-#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:rgba(43,51,80,0.95);color:#eef1f8;
+/* Уведомления */
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:rgba(26,32,26,0.95);color:#fdfbf7;
 padding:14px 24px;border-radius:16px;font-size:14px;font-weight:600;max-width:88vw;text-align:center;
-box-shadow:0 12px 30px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1); backdrop-filter: blur(8px);
+box-shadow:0 12px 30px rgba(0,0,0,.5);border:1px solid var(--accent-gold); backdrop-filter: blur(8px);
 opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);z-index:99}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* Панели */
 .panel { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; margin-top: 16px; }
 .spacer{flex:1;min-height:20px}
+
+/* Баннеры */
 .banner { padding: 12px 16px; border-radius: 12px; text-align: center; font-size: 13px; font-weight: 600; margin: 12px 0; line-height: 1.4; }
-.banner-warn { background: rgba(230,57,70,0.15); border: 1px solid rgba(230,57,70,0.3); color: #ff9aa2; }
+.banner-warn { background: rgba(217, 58, 58, 0.15); border: 1px solid rgba(217, 58, 58, 0.3); color: #ff9aa2; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
 .dot-on { background: #4ade80; box-shadow: 0 0 8px rgba(74,222,128,0.6); }
 .dot-off { background: #6b7280; }
+
+/* Кнопка музыки */
+.music-toggle {
+  position: fixed; top: 16px; right: 16px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color);
+  color: var(--text-main); border-radius: 50%; width: 44px; height: 44px;
+  font-size: 20px; display: grid; place-items: center;
+  cursor: pointer; z-index: 100; user-select: none; transition: all 0.3s;
+}
+.music-toggle.playing {
+  background: rgba(232, 185, 92, 0.2); border-color: var(--accent-gold);
+  box-shadow: 0 0 15px rgba(232, 185, 92, 0.3);
+}
 </style>
 </head>
 <body>
 <div class="app">
 
+  <div class="music-toggle" id="musicToggle" title="Включить музыку">🔇</div>
+
   <section id="s-enter" class="screen active">
     <div class="hero">
-      <div class="hero-emoji">😄</div>
+      <div class="hero-emoji">🎄</div>
       <h1>Тайный друг</h1>
-      <p class="sub">Каждый играет со своего телефона.<br>Хост управляет игрой.</p>
+      <p class="sub">Каждому — свой подарок и своя загадка.</p>
     </div>
-    <label class="lbl">Ваше имя</label>
-    <input id="inName" type="text" placeholder="Например, Аня" autocomplete="off">
-    <label class="lbl">Пожелания к подарку (необязательно)</label>
-    <input id="inWish" type="text" placeholder="Кружка, цвет: синий..." autocomplete="off">
-    <button class="btn btn-ghost" id="btnReturn" style="display:none;margin-top:16px;"></button>
+
+    <div class="panel" style="margin-top: 0; margin-bottom: 16px;">
+      <label class="lbl" style="margin-top: 0;">Ваше имя</label>
+      <input id="inName" type="text" placeholder="Например, Аня" autocomplete="off">
+      <label class="lbl">Пожелания к подарку (необязательно)</label>
+      <input id="inWish" type="text" placeholder="Кружка, цвет: синий..." autocomplete="off">
+    </div>
+
+    <button class="btn btn-ghost" id="btnReturn" style="display:none;margin-bottom:16px;"></button>
+
     <div class="spacer"></div>
-    <button class="btn btn-primary" id="btnCreate">Создать комнату</button>
-    <div class="or">— или войти по коду —</div>
-    <div class="input-row">
-      <input id="inCode" type="text" placeholder="КОД" maxlength="5" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em; text-align:center; font-weight: 700;">
-      <button class="btn btn-ghost" id="btnJoin" style="width:auto;padding:0 24px">Войти</button>
+
+    <div class="join-box">
+      <div style="text-align:center; color:var(--accent-gold); font-weight:800; font-size:13px; letter-spacing:0.1em; margin-bottom:12px; text-transform:uppercase;">Вход по коду</div>
+      <div class="input-row">
+        <input id="inCode" type="text" placeholder="КОД" maxlength="5" autocapitalize="characters" style="text-transform:uppercase;">
+        <button class="btn btn-primary" id="btnJoin">Войти</button>
+      </div>
     </div>
+
+    <div class="or" style="margin: 20px 0;">— или —</div>
+
+    <button class="btn btn-outline-red" id="btnCreate">Создать свою комнату</button>
   </section>
 
   <section id="s-lobby" class="screen">
@@ -237,6 +313,82 @@ opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);z
 
 /* ══════════════════ НАСТРОЙКА FIREBASE ══════════════════ */
 const FIREBASE_URL = 'https://santa-2026-e57b8-default-rtdb.europe-west1.firebasedatabase.app';
+
+/* ══════════════════ МУЗЫКА (Web Audio API) ══════════════════ */
+let audioCtx = null;
+let musicTimer = null;
+let isPlaying = false;
+
+function playNote(freq, startTime, duration) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  
+  osc.type = 'triangle'; // Мягкий ламповый звук
+  osc.frequency.value = freq;
+  
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  
+  gain.gain.setValueAtTime(0, startTime);
+  gain.gain.linearRampToValueAtTime(0.15, startTime + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration - 0.05);
+  
+  osc.start(startTime);
+  osc.stop(startTime + duration);
+}
+
+function playMusicLoop() {
+  if (!isPlaying || !audioCtx) return;
+  if (audioCtx.state === 'suspended') return;
+  
+  const freqs = {
+    'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25
+  };
+  
+  // Jingle Bells (короткий отрывок)
+  const notes = [
+    {n:'E4', d:0.5}, {n:'E4', d:0.5}, {n:'E4', d:1.0},
+    {n:'E4', d:0.5}, {n:'E4', d:0.5}, {n:'E4', d:1.0},
+    {n:'E4', d:0.5}, {n:'G4', d:0.5}, {n:'C4', d:0.5}, {n:'D4', d:0.5}, {n:'E4', d:1.0},
+    {n:'F4', d:0.5}, {n:'F4', d:0.5}, {n:'F4', d:0.5}, {n:'F4', d:0.5},
+    {n:'F4', d:0.5}, {n:'E4', d:0.5}, {n:'E4', d:0.5}, {n:'E4', d:0.5},
+    {n:'E4', d:0.5}, {n:'D4', d:0.5}, {n:'D4', d:0.5}, {n:'E4', d:0.5},
+    {n:'D4', d:1.0}, {n:'G4', d:1.0}
+  ];
+  
+  const tempo = 0.4; // Скорость
+  let t = audioCtx.currentTime + 0.1;
+  
+  notes.forEach(note => {
+    playNote(freqs[note.n], t, note.d * tempo);
+    t += note.d * tempo;
+  });
+  
+  const totalDuration = t - audioCtx.currentTime;
+  musicTimer = setTimeout(() => {
+    playMusicLoop();
+  }, (totalDuration + 1.5) * 1000); // 1.5 сек пауза между куплетами
+}
+
+document.getElementById('musicToggle').onclick = function() {
+  if (isPlaying) {
+    isPlaying = false;
+    clearTimeout(musicTimer);
+    if (audioCtx) audioCtx.suspend();
+    this.classList.remove('playing');
+    this.textContent = '🔇';
+  } else {
+    isPlaying = true;
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    audioCtx.resume();
+    this.classList.add('playing');
+    this.textContent = '🎵';
+    playMusicLoop();
+  }
+};
 
 /* ══════════════════ УТИЛИТЫ ══════════════════ */
 const $ = id => document.getElementById(id);
@@ -449,7 +601,6 @@ function handleMessage(msg, senderPeerId, amHost) {
   }
 
   if (msg.type === 'host_state' && !amHost) {
-    // P2P хост-стейт нужен только для мгновенной реакции на смену статуса
     const oldStatus = view.status;
     if (msg.status) view.status = msg.status;
     if (view.status !== 'assigned' && oldStatus === 'assigned') {
@@ -498,7 +649,6 @@ async function saveHostStateToFB() {
   });
   await fbSet('rooms/' + roomCode + '/cards', hostState.cards);
   
-  // Точечно обновляем игроков, чтобы не затереть тех, кто зашел сам
   for (const [uid, p] of Object.entries(hostState.players)) {
     await fbPatch('rooms/' + roomCode + '/players/' + uid, {
       name: p.name, wish: p.wish, revealed: p.revealed, isHost: uid === me.uid
@@ -531,7 +681,7 @@ async function registerSelfInFB() {
 function startFirebasePolling(isHost) {
   if (firebasePollTimer) clearInterval(firebasePollTimer);
   firebasePollTimer = setInterval(async () => {
-    if (!roomCode || document.hidden) return; // Пауза, если вкладка неактивна
+    if (!roomCode || document.hidden) return;
     
     const data = await loadRoomFromFB();
     const fbPlayers = data.players || {};
@@ -548,41 +698,25 @@ function startFirebasePolling(isHost) {
             toast('Новый игрок «' + p.name + '» присоединился. Нажмите «Сбросить», чтобы включить его.');
           }
         } else {
-          // Подхватываем изменения пожеланий и статусов от игроков
-          if (p.wish !== undefined && p.wish !== hostState.players[uid].wish) {
-            hostState.players[uid].wish = p.wish;
-            changed = true;
-          }
-          if (p.revealed !== undefined && p.revealed !== hostState.players[uid].revealed) {
-            hostState.players[uid].revealed = p.revealed;
-            changed = true;
-          }
+          if (p.wish !== undefined && p.wish !== hostState.players[uid].wish) { hostState.players[uid].wish = p.wish; changed = true; }
+          if (p.revealed !== undefined && p.revealed !== hostState.players[uid].revealed) { hostState.players[uid].revealed = p.revealed; changed = true; }
         }
       });
       
-      if (fbMeta.status && fbMeta.status !== hostState.status) {
-        hostState.status = fbMeta.status;
-        changed = true;
-      }
+      if (fbMeta.status && fbMeta.status !== hostState.status) { hostState.status = fbMeta.status; changed = true; }
       
       if (changed) { syncViewFromHostState(); render(); }
     } else {
-      // Игрок: перезаписываем view.players полностью из облака
       const newPlayers = {};
       Object.entries(fbPlayers).forEach(([uid, p]) => {
         newPlayers[uid] = {
-          name: p.name || 'Игрок',
-          revealed: !!p.revealed,
-          isHost: !!p.isHost,
-          lastSeen: p.lastSeen || 0,
-          peerId: (view.players[uid] && view.players[uid].peerId) || null
+          name: p.name || 'Игрок', revealed: !!p.revealed, isHost: !!p.isHost,
+          lastSeen: p.lastSeen || 0, peerId: (view.players[uid] && view.players[uid].peerId) || null
         };
       });
-      // Защита: если нас ещё нет в Firebase, оставляем себя в списке
       if (!newPlayers[me.uid]) newPlayers[me.uid] = view.players[me.uid] || { name: me.name, lastSeen: Date.now(), isHost: false };
       view.players = newPlayers;
 
-      // Обновляем пожелание, чтобы поле ввода не сбрасывалось
       if (fbPlayers[me.uid] && fbPlayers[me.uid].wish !== undefined && document.activeElement !== $('inEditWish')) {
         me.wish = fbPlayers[me.uid].wish;
       }
@@ -592,15 +726,13 @@ function startFirebasePolling(isHost) {
       if (fbMeta.banned) view.banned = fbMeta.banned;
       if (fbMeta.deadline !== undefined) view.deadline = fbMeta.deadline;
       
-      if (data.cards && data.cards[me.uid]) {
-        view.myCard = data.cards[me.uid];
-      }
+      if (data.cards && data.cards[me.uid]) view.myCard = data.cards[me.uid];
       
       if (view.banned.includes(me.uid)) { toast('Вас удалили из комнаты'); forceLeave(); return; }
       saveViewCache();
       render();
     }
-  }, 3000); // Опрос раз в 3 секунды для экономии трафика
+  }, 3000);
 }
 
 /* ══════════════════ ЛОКАЛЬНОЕ ХРАНИЛИЩЕ ══════════════════ */
@@ -635,7 +767,7 @@ function syncViewFromHostState() {
 /* ══════════════════ ХОСТ ══════════════════ */
 async function createRoom(resumeCode = null) {
   const name = $('inName').value.trim();
-  const wish = $('inWish').value.trim().slice(0, 200);
+  const wish = $('inWish').value.trim().slice(0, 200); // Увеличили до 200
   if (!resumeCode && !name) { toast('Введите имя'); return; }
   me.name = name || localStorage.getItem('santa_name') || 'Хост';
   me.wish = wish || localStorage.getItem('santa_wish') || '';
@@ -666,7 +798,7 @@ async function createRoom(resumeCode = null) {
     startFirebasePolling(true);
     render();
   } catch(e) { console.error(e); toast('Ошибка соединения'); }
-  finally { $('btnCreate').disabled = false; $('btnCreate').textContent = 'Создать комнату'; }
+  finally { $('btnCreate').disabled = false; $('btnCreate').textContent = 'Создать свою комнату'; }
 }
 
 function hostDraw() {
@@ -764,7 +896,7 @@ function hostSuspend() {
 async function joinRoom(code, opts = {}) {
   const resume = !!opts.resume;
   const name = $('inName').value.trim();
-  const wish = $('inWish').value.trim().slice(0, 200);
+  const wish = $('inWish').value.trim().slice(0, 200); // Увеличили до 200
   if (!resume && !name) { toast('Введите имя'); return; }
 
   me.name = name || localStorage.getItem('santa_name') || 'Игрок';
@@ -787,10 +919,7 @@ async function joinRoom(code, opts = {}) {
 
   $('btnJoin').disabled = true; $('btnJoin').textContent = '…';
   try {
-    // Мгновенная запись себя в облако
     await registerSelfInFB();
-    
-    // Мгновенное чтение всей комнаты
     const data = await loadRoomFromFB();
     if (data.players) {
       Object.entries(data.players).forEach(([uid, p]) => {
@@ -1004,7 +1133,7 @@ $('btnSync').onclick = () => {
   if (me.isHost) { broadcastHostState(); toast('Данные обновлены'); }
   else { sendMyJoin(); toast('Запрос отправлен'); }
 };
-$('btnSaveWish').onclick = () => { updateMyWish($('inEditWish').value.trim().slice(0, 200)); toast('Сохранено'); };
+$('btnSaveWish').onclick = () => { updateMyWish($('inEditWish').value.trim().slice(0, 200)); toast('Сохранено'); }; // Увеличили до 200
 $('btnSaveDeadline').onclick = () => {
   if (!me.isHost || !hostState) return;
   hostState.deadline = $('inDeadline').value || null;
