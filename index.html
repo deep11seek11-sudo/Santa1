@@ -21,7 +21,6 @@
 html,body{margin:0;padding:0;height:100%;}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-  /* Ламповый рождественский фон с лёгким свечением */
   background-color: var(--bg-dark);
   background-image: 
     radial-gradient(circle at 15% 50%, rgba(232, 185, 92, 0.05), transparent 25%),
@@ -191,7 +190,7 @@ opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);z
 
   <section id="s-enter" class="screen active">
     <div class="hero">
-      <div class="hero-emoji">🐧</div>
+      <div class="hero-emoji">🎄</div>
       <h1>Тайный друг</h1>
       <p class="sub">Каждому — свой подарок и своя загадка.</p>
     </div>
@@ -298,7 +297,10 @@ opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);z
     </div>
     <div class="bar"><div class="bar-fill" id="barFill"></div></div>
     <p id="waitProgress" style="font-size:13px; color:var(--text-muted); font-weight:600; text-align:center;"></p>
+    
+    <button class="btn btn-ghost" id="btnShowCard" style="margin-top:24px; display:none;">🎁 Моя карточка</button>
     <button class="btn btn-ghost" id="btnReset" style="margin-top:24px;display:none">Сбросить результаты</button>
+    
     <button class="btn btn-ghost small" id="btnLeave2" style="margin-top:12px; background: transparent; border-color: rgba(255,255,255,0.05); color: var(--text-muted);">Выйти из комнаты</button>
     <button class="btn btn-danger small" id="btnDeleteRoom2" style="margin-top:8px;display:none;">Удалить комнату для всех</button>
   </section>
@@ -324,7 +326,7 @@ function playNote(freq, startTime, duration) {
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   
-  osc.type = 'triangle'; // Мягкий ламповый звук
+  osc.type = 'triangle';
   osc.frequency.value = freq;
   
   osc.connect(gain);
@@ -346,7 +348,6 @@ function playMusicLoop() {
     'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25
   };
   
-  // Jingle Bells (короткий отрывок)
   const notes = [
     {n:'E4', d:0.5}, {n:'E4', d:0.5}, {n:'E4', d:1.0},
     {n:'E4', d:0.5}, {n:'E4', d:0.5}, {n:'E4', d:1.0},
@@ -357,7 +358,7 @@ function playMusicLoop() {
     {n:'D4', d:1.0}, {n:'G4', d:1.0}
   ];
   
-  const tempo = 0.4; // Скорость
+  const tempo = 0.4;
   let t = audioCtx.currentTime + 0.1;
   
   notes.forEach(note => {
@@ -368,7 +369,7 @@ function playMusicLoop() {
   const totalDuration = t - audioCtx.currentTime;
   musicTimer = setTimeout(() => {
     playMusicLoop();
-  }, (totalDuration + 1.5) * 1000); // 1.5 сек пауза между куплетами
+  }, (totalDuration + 1.5) * 1000);
 }
 
 document.getElementById('musicToggle').onclick = function() {
@@ -436,6 +437,7 @@ let heartbeatTimer = null;
 let hostCheckTimer = null;
 let firebasePollTimer = null;
 let lastCardKey = null;
+let viewingCardAgain = false;
 
 /* ══════════════════ FIREBASE REST ══════════════════ */
 function fbUrl(path) { return FIREBASE_URL + '/' + path + '.json'; }
@@ -603,6 +605,8 @@ function handleMessage(msg, senderPeerId, amHost) {
   if (msg.type === 'host_state' && !amHost) {
     const oldStatus = view.status;
     if (msg.status) view.status = msg.status;
+    if (view.status !== 'assigned') viewingCardAgain = false;
+    
     if (view.status !== 'assigned' && oldStatus === 'assigned') {
       view.myCard = null;
       if (view.players[me.uid]) view.players[me.uid].revealed = false;
@@ -722,6 +726,8 @@ function startFirebasePolling(isHost) {
       }
 
       if (fbMeta.status) view.status = fbMeta.status;
+      if (view.status !== 'assigned') viewingCardAgain = false;
+      
       if (fbMeta.exclusions) view.exclusions = fbMeta.exclusions;
       if (fbMeta.banned) view.banned = fbMeta.banned;
       if (fbMeta.deadline !== undefined) view.deadline = fbMeta.deadline;
@@ -767,7 +773,7 @@ function syncViewFromHostState() {
 /* ══════════════════ ХОСТ ══════════════════ */
 async function createRoom(resumeCode = null) {
   const name = $('inName').value.trim();
-  const wish = $('inWish').value.trim().slice(0, 200); // Увеличили до 200
+  const wish = $('inWish').value.trim().slice(0, 200);
   if (!resumeCode && !name) { toast('Введите имя'); return; }
   me.name = name || localStorage.getItem('santa_name') || 'Хост';
   me.wish = wish || localStorage.getItem('santa_wish') || '';
@@ -844,6 +850,7 @@ function hostDraw() {
 
 function hostReset() {
   if (!me.isHost || !hostState) return;
+  viewingCardAgain = false;
   hostState.status = 'lobby'; hostState.cards = {};
   Object.keys(hostState.players).forEach(u => hostState.players[u].revealed = false);
   saveHostStateToFB(); syncViewFromHostState(); broadcastHostState(); render();
@@ -896,7 +903,7 @@ function hostSuspend() {
 async function joinRoom(code, opts = {}) {
   const resume = !!opts.resume;
   const name = $('inName').value.trim();
-  const wish = $('inWish').value.trim().slice(0, 200); // Увеличили до 200
+  const wish = $('inWish').value.trim().slice(0, 200);
   if (!resume && !name) { toast('Введите имя'); return; }
 
   me.name = name || localStorage.getItem('santa_name') || 'Игрок';
@@ -966,6 +973,7 @@ function markRevealed() {
 
 function playerLeave() { broadcast({ type: 'leave', uid: me.uid }); setTimeout(() => forceLeave(), 200); }
 function forceLeave() {
+  viewingCardAgain = false;
   stopAllTimers();
   if (peer) { try { peer.close(); } catch(e){} }
   peer = null; peerReady = false; hostPeerId = null; 
@@ -1001,7 +1009,7 @@ function render() {
   if (!roomCode) return;
   if (view.status === 'assigned') {
     const revealed = !!(view.players[me.uid] && view.players[me.uid].revealed);
-    if (view.myCard && !revealed) { show('s-card'); renderCard(); }
+    if (view.myCard && (!revealed || viewingCardAgain)) { show('s-card'); renderCard(); }
     else { show('s-wait'); renderWait(); }
   } else { show('s-lobby'); renderLobby(); }
 }
@@ -1076,6 +1084,9 @@ function renderLobby() {
 
 function renderCard() {
   $('meName').textContent = (view.players[me.uid] && view.players[me.uid].name) || me.name || '';
+  const alreadyRevealed = !!(view.players[me.uid] && view.players[me.uid].revealed);
+  $('btnGot').textContent = alreadyRevealed ? 'Вернуться' : 'Запомнил(а) — дальше';
+  
   const key = view.myCard ? view.myCard.targetUid : '';
   if (lastCardKey !== key) {
     lastCardKey = key;
@@ -1084,7 +1095,8 @@ function renderCard() {
       $('targetWish').textContent = 'Пожелание: ' + view.myCard.targetWish;
       $('targetWish').style.display = 'block';
     } else $('targetWish').style.display = 'none';
-    $('card').classList.remove('flipped'); $('btnGot').disabled = true;
+    $('card').classList.remove('flipped'); 
+    $('btnGot').disabled = true;
   }
 }
 
@@ -1101,6 +1113,7 @@ function renderWait() {
   else $('waitSub').textContent = 'Остальные открывают свои карточки.';
   $('btnReset').style.display = me.isHost ? 'block' : 'none';
   $('btnDeleteRoom2').style.display = me.isHost ? 'block' : 'none';
+  $('btnShowCard').style.display = view.myCard ? 'block' : 'none';
 }
 
 function updateEntryUI() {
@@ -1133,7 +1146,7 @@ $('btnSync').onclick = () => {
   if (me.isHost) { broadcastHostState(); toast('Данные обновлены'); }
   else { sendMyJoin(); toast('Запрос отправлен'); }
 };
-$('btnSaveWish').onclick = () => { updateMyWish($('inEditWish').value.trim().slice(0, 200)); toast('Сохранено'); }; // Увеличили до 200
+$('btnSaveWish').onclick = () => { updateMyWish($('inEditWish').value.trim().slice(0, 200)); toast('Сохранено'); };
 $('btnSaveDeadline').onclick = () => {
   if (!me.isHost || !hostState) return;
   hostState.deadline = $('inDeadline').value || null;
@@ -1144,12 +1157,30 @@ $('btnCopy').onclick = async () => {
   try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); }
   catch(e) { prompt('Скопируйте ссылку:', link); }
 };
+
 $('card').addEventListener('click', () => {
-  if ($('card').classList.contains('flipped')) return;
-  $('card').classList.add('flipped'); if (navigator.vibrate) navigator.vibrate(35);
-  $('btnGot').disabled = false;
+  const card = $('card');
+  card.classList.toggle('flipped');
+  if (navigator.vibrate) navigator.vibrate(35);
+  $('btnGot').disabled = !card.classList.contains('flipped');
 });
-$('btnGot').onclick = () => markRevealed();
+
+$('btnGot').onclick = () => {
+  if (viewingCardAgain) {
+    viewingCardAgain = false;
+    render();
+  } else {
+    markRevealed();
+  }
+};
+
+$('btnShowCard').onclick = () => {
+  $('card').classList.remove('flipped');
+  $('btnGot').disabled = true;
+  viewingCardAgain = true;
+  render();
+};
+
 $('btnReset').onclick = () => { if (confirm('Сбросить результаты?')) hostReset(); };
 $('btnLeave').onclick = () => {
   if (me.isHost) { if (confirm('Свернуть комнату? Данные сохранятся.')) hostSuspend(); }
