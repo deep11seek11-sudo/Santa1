@@ -181,6 +181,39 @@ opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);z
   background: rgba(232, 185, 92, 0.2); border-color: var(--accent-gold);
   box-shadow: 0 0 15px rgba(232, 185, 92, 0.3);
 }
+
+/* Меню хоста */
+.host-menu-toggle {
+  position: fixed; top: 16px; left: 16px;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  color: var(--text-main); font-size: 18px;
+  display: grid; place-items: center;
+  cursor: pointer; z-index: 100; user-select: none;
+  transition: all 0.2s; backdrop-filter: blur(8px);
+}
+.host-menu-toggle:hover { background: var(--bg-panel-hover); }
+.host-menu {
+  position: fixed; top: 64px; left: 16px; z-index: 100;
+  background: rgba(18, 26, 22, 0.98);
+  border: 1px solid var(--border-color);
+  border-radius: 16px; padding: 8px; min-width: 220px;
+  box-shadow: var(--shadow); backdrop-filter: blur(12px);
+  display: none; flex-direction: column; gap: 6px;
+}
+.host-menu.open { display: flex; }
+.host-menu-title {
+  font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--text-muted); font-weight: 800; padding: 4px 8px;
+}
+.host-menu-item {
+  padding: 10px 12px !important;
+  font-size: 13px !important;
+  border-radius: 10px !important;
+  justify-content: flex-start !important;
+  text-align: left;
+}
 </style>
 </head>
 <body>
@@ -188,9 +221,16 @@ opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);z
 
   <div class="music-toggle" id="musicToggle" title="Включить музыку">🔇</div>
 
+  <div class="host-menu-toggle" id="hostMenuToggle" title="Меню хоста" style="display:none;">☰</div>
+  <div class="host-menu" id="hostMenu">
+    <div class="host-menu-title">Меню хоста</div>
+    <button class="btn btn-ghost host-menu-item" id="btnMenuReset" style="display:none;">🔄 Сбросить результаты</button>
+    <button class="btn btn-danger host-menu-item" id="btnMenuDelete">🗑 Удалить комнату для всех</button>
+  </div>
+
   <section id="s-enter" class="screen active">
     <div class="hero">
-      <div class="hero-emoji">🎄</div>
+      <div class="hero-emoji">😎</div>
       <h1>Тайный друг</h1>
       <p class="sub">Каждому — свой подарок и своя загадка.</p>
     </div>
@@ -896,7 +936,7 @@ function hostSuspend() {
   stopAllTimers();
   if (peer) { try { peer.close(); } catch(e){} }
   peer = null; peerReady = false; hostPeerId = null; view.hostOnline = false;
-  currentScreen = null; show('s-enter'); updateEntryUI();
+  currentScreen = null; show('s-enter'); updateEntryUI(); updateHostMenu();
 }
 
 /* ══════════════════ ИГРОК ══════════════════ */
@@ -981,6 +1021,7 @@ function forceLeave() {
   view = { players: {}, exclusions: {}, banned: [], status: 'lobby', deadline: null, myCard: null, hostOnline: false };
   localStorage.removeItem('santa_room'); localStorage.removeItem('santa_is_host');
   localStorage.removeItem('santa_hostState'); localStorage.removeItem('santa_view');
+  updateHostMenu();
   currentScreen = null; show('s-enter'); updateEntryUI();
 }
 
@@ -1005,8 +1046,20 @@ function updateWishEditState() {
   }
 }
 
+function updateHostMenu() {
+  const showMenu = !!(roomCode && me.isHost);
+  $('hostMenuToggle').style.display = showMenu ? 'grid' : 'none';
+  if (!showMenu) {
+    $('hostMenu').classList.remove('open');
+    return;
+  }
+  const assigned = (view.status === 'assigned') || (hostState && hostState.status === 'assigned');
+  $('btnMenuReset').style.display = assigned ? 'block' : 'none';
+}
+
 function render() {
-  if (!roomCode) return;
+  if (!roomCode) { updateHostMenu(); return; }
+  updateHostMenu();
   if (view.status === 'assigned') {
     const revealed = !!(view.players[me.uid] && view.players[me.uid].revealed);
     if (view.myCard && (!revealed || viewingCardAgain)) { show('s-card'); renderCard(); }
@@ -1022,7 +1075,6 @@ function renderLobby() {
   $('guestPanel').style.display = isHost ? 'none' : 'block';
   $('wishEditPanel').style.display = 'block';
   $('btnDraw').style.display = isHost ? 'flex' : 'none';
-  $('btnDeleteRoom').style.display = isHost ? 'block' : 'none';
   
   if (document.activeElement !== $('inEditWish')) {
     $('inEditWish').value = me.wish || '';
@@ -1111,8 +1163,6 @@ function renderWait() {
   if (!view.myCard) $('waitSub').innerHTML = 'Вам ещё не назначена карточка.<br>Свяжитесь с хостом.';
   else if (done === total && total > 0) $('waitSub').innerHTML = 'Каждый узнал, кому дарит подарок.<br>Теперь — за покупками!';
   else $('waitSub').textContent = 'Остальные открывают свои карточки.';
-  $('btnReset').style.display = me.isHost ? 'block' : 'none';
-  $('btnDeleteRoom2').style.display = me.isHost ? 'block' : 'none';
   $('btnShowCard').style.display = view.myCard ? 'block' : 'none';
 }
 
@@ -1189,6 +1239,25 @@ $('btnLeave').onclick = () => {
 $('btnLeave2').onclick = $('btnLeave').onclick;
 $('btnDeleteRoom').onclick = deleteRoom; $('btnDeleteRoom2').onclick = deleteRoom;
 
+/* Меню хоста */
+$('hostMenuToggle').onclick = (e) => {
+  e.stopPropagation();
+  $('hostMenu').classList.toggle('open');
+};
+$('btnMenuReset').onclick = () => {
+  $('hostMenu').classList.remove('open');
+  $('btnReset').click();
+};
+$('btnMenuDelete').onclick = () => {
+  $('hostMenu').classList.remove('open');
+  deleteRoom();
+};
+document.addEventListener('click', (e) => {
+  if (!$('hostMenu').classList.contains('open')) return;
+  if ($('hostMenu').contains(e.target) || $('hostMenuToggle').contains(e.target)) return;
+  $('hostMenu').classList.remove('open');
+});
+
 /* ══════════════════ СТАРТ ══════════════════ */
 if (localStorage.getItem('santa_name')) $('inName').value = localStorage.getItem('santa_name');
 if (localStorage.getItem('santa_wish')) $('inWish').value = localStorage.getItem('santa_wish');
@@ -1197,6 +1266,7 @@ const urlCode = new URLSearchParams(location.search).get('room');
 if (urlCode) $('inCode').value = urlCode.toUpperCase();
 else if (localStorage.getItem('santa_room')) $('inCode').value = localStorage.getItem('santa_room');
 updateEntryUI();
+updateHostMenu();
 
 const savedRoom = localStorage.getItem('santa_room');
 const savedIsHost = localStorage.getItem('santa_is_host') === 'true';
